@@ -1,0 +1,19 @@
+.music-import{position:relative;flex:none}
+.music-import .primary{min-height:44px;gap:6px}
+.import-options,.import-progress{background:var(--panel);border:1px solid #524767;border-radius:var(--radius);color:var(--ink)}
+.import-options{position:absolute;z-index:5;right:0;top:calc(100% + 5px);width:195px;padding:6px;display:grid;gap:4px}
+.import-options button{justify-content:start}
+.import-options button,.import-progress button{min-height:44px}
+.import-progress{position:fixed;z-index:6;inset:0;margin:auto;width:min(420px,94vw);padding:18px;overflow:auto;max-height:90vh;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow-wrap:anywhere}
+.import-progress header{margin-bottom:12px}
+.import-progress header button{width:auto;margin:0}
+.import-file{font:12px var(--mono);margin:6px 0;min-height:30px;max-height:60px;overflow:auto}
+.import-meter{display:flex;gap:12px;font:14px var(--mono);align-items:center}
+.import-meter progress{flex:1;accent-color:var(--violet)}
+.import-progress dl>div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.import-progress dd{font:14px var(--mono)}
+@media(max-width:420px){
+ .music-import .primary{padding:0 7px;font-size:12px}
+ .music-import .primary svg:first-child{display:none}
+ .import-progress{padding:12px}
+}

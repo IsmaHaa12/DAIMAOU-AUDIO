@@ -1,0 +1,51 @@
+# Local dependencies, output and test baselines
+node_modules/
+dist/
+.baseline*/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Legacy capture outside the reviewed synthetic gallery
+/screenshots/mobile.png
+
+# Local configuration and secrets
+.env*
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+
+# User media and browser data. Tests generate fixtures at runtime.
+*.wav
+*.mp3
+*.flac
+*.aac
+*.m4a
+*.mp4
+*.ogg
+*.oga
+*.opus
+*.webm
+*.aiff
+*.aif
+*.wma
+*.lrc
+*.m3u*
+*.db
+*.sqlite*
+*.indexeddb.*
+*.leveldb/
+*.ldb
+browser-profile/
+user-data/
