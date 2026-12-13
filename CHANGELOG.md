@@ -2,6 +2,8 @@
 
 ## Unreleased · Feature freeze on v1.0.0-rc.3
 
+- Hardened the real-playback EQ continuity checks with a sample-rate-matched, non-looping WAV, worklet acknowledgements, a measured settling interval and simultaneous source/output diagnostics. The original residual and silence limits still apply.
+- Updated checkout and setup-node to v6. The application build still uses Node 22 and Pages still requires explicit publication from the default branch.
 - Fixed a data-loss race when a stale tab removed a track or changed playlist membership. Updates now use the latest stored memberships in a single read/write transaction.
 - Added two-tab persistence and synthetic FLAC playback tests, repository issue templates, a user guide and [draft release notes](RELEASE_NOTES.md). The version stays at RC.3 pending owner approval.
 

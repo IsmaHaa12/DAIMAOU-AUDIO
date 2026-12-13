@@ -39,7 +39,7 @@ try {
     }
     window.AudioContext = class extends AudioContext {
       constructor(...args){super(...(sessionStorage.rate?[{sampleRate:Number(sessionStorage.rate)}]:args)); window.contexts.push(this)}
-      createMediaElementSource(el){window.sources++; return super.createMediaElementSource(el)}
+      createMediaElementSource(el){window.sources++; return window.inputNode=super.createMediaElementSource(el)}
     }
   })
   page.setDefaultTimeout(8000)
@@ -239,14 +239,19 @@ try {
   console.log('Custom controls, responsive pages, response curve and keyboard passed')
   // Use a sinusoid on an exact log-axis sample. Measure the real output independently
   // from the graph, before the destination converts to device format.
-  const tone = Buffer.alloc(44+16000*20)
+  // Avoid resampling and a non-periodic loop seam during real media playback.
+  const rate=await page.evaluate(()=>window.contexts[0].sampleRate)
+  const tone = Buffer.alloc(44+2*rate*90)
   wav.copy(tone,0,0,44)
+  tone.writeUInt32LE(rate,24)
+  tone.writeUInt32LE(rate*2,28)
   tone.writeUInt32LE(tone.length-8,4)
   tone.writeUInt32LE(tone.length-44,40)
   const frequency = 20*10**1.7
   for(let i=44;i<tone.length;i+=2)
-    tone.writeInt16LE(16384*Math.sin(Math.PI*frequency*(i-44)/8000),i)
+    tone.writeInt16LE(16384*Math.sin(Math.PI*frequency*(i-44)/rate),i)
   await page.locator('input[type=file][multiple]:not([webkitdirectory]):enabled').setInputFiles({...file('Tone.wav'),buffer:tone})
+  await page.locator('audio').evaluate(el=>{el.playbackRate=1;el.loop=false})
   await button('Tone.wav').click()
   await button('Audio Lab').click()
   await button('Flat').click()
@@ -254,9 +259,9 @@ try {
   await page.evaluate(async ()=>{
     const audio=document.querySelector('audio')
     audio.playbackRate=1
-    audio.loop=true
+    audio.loop=false
     window.events=[]
-    for(const name of ['pause','play','emptied','waiting'])
+    for(const name of ['pause','play','emptied','waiting','seeking','ended'])
       audio.addEventListener(name,()=>window.events.push(name))
     const ctx=window.contexts[0]
     const analyzer=ctx.createAnalyser()
@@ -306,24 +311,49 @@ try {
         constructor(){
           super()
           this.factor=2*Math.cos(2*Math.PI*${hz}/sampleRate)
-          this.a=this.b=this.blocks=this.maxError=this.quiet=0
           this.port.onmessage=({data})=>{
-            if(data==='reset') this.blocks=this.quiet=this.maxError=0
-            else this.port.postMessage([this.blocks,this.quiet,this.maxError])
+            if(data==='reset') this.reset()
+            else this.finish=currentFrame+Math.ceil(sampleRate*0.12)
           }
+          this.stats=null
+        }
+        reset(){
+          this.stats=[0,1].map(()=>({a:0,b:0,n:0,quiet:0,max:0,at:null}))
+          this.blocks=this.gaps=this.clockRounding=0
+          this.next=this.finish=null
         }
         process(inputs){
-          const channel=inputs[0][0]
-          if(!channel){this.quiet++;return true}
-          let peak=0
-          for(const x of channel){
-            if(this.blocks>0) this.maxError=Math.max(this.maxError,Math.abs(x-this.factor*this.a+this.b))
-            this.b=this.a
-            this.a=x
-            peak=Math.max(peak,Math.abs(x))
+          if(!this.stats) return true
+          // currentFrame may truncate a floating-point time by one sample.
+          if(this.next!==null && currentFrame!==this.next){
+            if(Math.abs(currentFrame-this.next)===1) this.clockRounding++
+            else this.gaps++
           }
-          if(peak<0.001) this.quiet++
-          this.blocks++
+          this.next=currentFrame+(inputs[0][0]?.length ?? inputs[1][0]?.length ?? 128)
+          for(let i=0;i<2;i++){
+            const s=this.stats[i], channel=inputs[i][0]
+            if(!channel){s.quiet++;continue}
+            let peak=0
+            for(const x of channel){
+              if(!Number.isFinite(x)) throw new Error("Non-finite sample")
+              if(s.n>=2){
+                const error=Math.abs(x-this.factor*s.a+s.b)
+                if(error>s.max){s.max=error;s.at=s.n}
+              }
+              s.n++
+              s.b=s.a
+              s.a=x
+              peak=Math.max(peak,Math.abs(x))
+            }
+            if(peak<0.001) s.quiet++
+          }
+          if(++this.blocks===1) this.port.postMessage('ready')
+          if(this.finish!==null && currentFrame>=this.finish){
+            const [out,source]=this.stats
+            this.port.postMessage([this.blocks,out.quiet,out.max,
+              {frame:out.at,sourceFrame:source.at,sourceMax:source.max,sourceQuiet:source.quiet,gaps:this.gaps,clockRounding:this.clockRounding}])
+            this.finish=null
+          }
           return true
         }
       }
@@ -336,15 +366,23 @@ try {
     const ctx=window.contexts[0]
     await ctx.audioWorklet.addModule(url)
     await cache.delete(url)
-    window.probe=new AudioWorkletNode(ctx,'continuity-probe',{numberOfOutputs:0})
-    window.outputNode.connect(window.probe)
+    const probe=window.probe=new AudioWorkletNode(ctx,'continuity-probe',{numberOfInputs:2,numberOfOutputs:0})
+    // Arm before the first UI action and include six smoothing time constants after the last.
+    window.readProbe=command=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('No worklet response: '+command)),5000)
+      probe.port.onmessage=({data})=>{clearTimeout(timer);resolve(data)}
+      if(command) probe.port.postMessage(command)
+    })
+    window.outputNode.connect(probe,0,0)
+    window.inputNode.connect(probe,0,1)
+    await window.readProbe('reset')
   },frequency)
   for(let i=0;i<12;i++) await button(i%2?'Bass':'V-shape').click()
-  const continuity=await page.evaluate(()=>new Promise(resolve=>{
-    window.probe.port.onmessage=({data})=>resolve(data)
-    window.probe.port.postMessage('stats')
-  }))
+  const continuity=await page.evaluate(()=>window.readProbe('stats'))
   console.log('Blocks, silent blocks, max prediction residual',continuity)
+  assert.equal(continuity[3].gaps,0)
+  assert.equal(continuity[3].sourceQuiet,0)
+  assert.ok(continuity[3].sourceMax<0.01)
   assert.ok(continuity[0]>20 && continuity[1]===0 && continuity[2]<0.01)
   assert.deepEqual(await page.evaluate(()=>[window.sources,window.outputs,window.events]),[1,1,[]])
   await button('Studio').click()

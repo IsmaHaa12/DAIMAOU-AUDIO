@@ -134,7 +134,7 @@ export async function phase4(page) {
     await page.setViewportSize({width,height:800})
     assert.ok(await page.evaluate(()=>[document.documentElement,document.querySelector('.scroll-area'),document.querySelector('.lab')].every(el=>el.scrollWidth<=el.clientWidth+1)), 'PEQ overflow '+width)
   }
-  await page.evaluate(()=>window.probe.port.postMessage('reset'))
+  await page.evaluate(()=>window.readProbe('reset'))
   for(let i=0;i<3;i++){
     await button('Graphic EQ').click()
     await button('Parametric EQ').click()
@@ -142,11 +142,11 @@ export async function phase4(page) {
   await button('Graphic EQ').click()
   await waitGraph()
   assert.deepEqual(await page.evaluate(()=>[window.sources,window.outputs,window.events]),[1,1,[]])
-  const stats=await page.evaluate(()=>new Promise(resolve=>{
-    window.probe.port.onmessage=({data})=>resolve(data)
-    window.probe.port.postMessage('stats')
-  }))
+  const stats=await page.evaluate(()=>window.readProbe('stats'))
   console.log('Mode transitions: blocks, silent blocks, max prediction residual',stats)
+  assert.equal(stats[3].gaps,0)
+  assert.equal(stats[3].sourceQuiet,0)
+  assert.ok(stats[3].sourceMax<0.01)
   assert.ok(stats[0]>20 && stats[1]===0 && stats[2]<0.01)
   console.log('PEQ round-trip, invalid imports, headroom, clip, bypass, editing, layout and mode switches passed')
 }
