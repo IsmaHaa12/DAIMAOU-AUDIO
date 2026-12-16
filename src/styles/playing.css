@@ -421,9 +421,22 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
 }
 .view-now .integrated .volume button{width:44px;height:44px;flex:none}
 .view-now .integrated .volume input[type=range]{
- flex:0 1 140px;width:140px;min-width:0;max-width:140px;
+ flex:1;width:100%;min-width:0;max-width:none;
 }
 @media(max-width:740px){
  .view-now .integrated{gap:6px}
  .view-now .integrated .volume input[type=range]{min-height:44px}
 }
+
+/* Match the seek and volume rails using identical side columns. */
+.view-now .integrated .seek,.view-now .integrated .volume{
+ display:grid;grid-template-columns:36px minmax(0,1fr) 36px;
+ align-items:center;gap:8px;width:100%;max-width:none;
+}
+.view-now .integrated .seek{ text-align:center; }
+.view-now .integrated .seek input,.view-now .integrated .volume input[type=range]{
+ grid-column:2;width:100%;max-width:none;min-width:0;
+}
+.view-now .integrated .volume button{width:36px;height:44px;justify-self:center}
+.view-now .integrated .volume::after{content:"";grid-column:3;pointer-events:none}
+.view-now .integrated .volume input[type=range]{height:30px}
