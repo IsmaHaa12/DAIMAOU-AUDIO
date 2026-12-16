@@ -2,7 +2,7 @@ import {preferTracks} from './release.fixture.mjs'
 import {chromium,firefox,webkit,devices} from 'playwright-core'
 import {existsSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {serve,wav,button,upload} from './release.fixture.mjs'
+import {serve,wav,button,upload,navigate} from './release.fixture.mjs'
 
 const routes=['Overview','Library','Now Playing','Live Analyzer','Audio Lab','IEM Profiles']
 const targets={msedge:chromium,chrome:chromium,firefox,webkit,Pixel:chromium,iPhone:webkit}
@@ -27,7 +27,7 @@ async function run(name,type){
     })
     p.on('pageerror',e=>errors.push(e.message))
     await p.goto(server.url)
-    const click=async label=>button(p,label).click()
+    const click=async label=>routes.includes(label)?navigate(p,label):button(p,label).click()
     const imported=async()=>{
       await upload(p).setInputFiles(wav())
       await button(p,'sample.wav').waitFor()
@@ -103,6 +103,7 @@ async function run(name,type){
     await button(p,'Bass').waitFor()
     if(api.worklet)await p.waitForFunction(()=>document.querySelector('.lab .peak')?.textContent.includes('dBFS'))
     await click('Now Playing')
+    await p.getByRole('button',{name:'Signal path',exact:true}).click()
     await p.locator('.signal').waitFor()
     await click('Fullscreen')
     await click('Exit fullscreen')
@@ -150,6 +151,7 @@ async function run(name,type){
       await upload(p).setInputFiles({name:'bad.wav',mimeType:'audio/wav',buffer:Buffer.from('invalid')})
       await p.getByText(/Invalid or over/).waitFor()
       await click('Now Playing')
+      await p.getByRole('button',{name:'Lyrics',exact:true}).click()
       const text='<img src=x onerror=alert(1)>'
       await p.getByLabel('Import lyrics').setInputFiles({name:'literal.txt',mimeType:'text/plain',buffer:Buffer.from(text)})
       await p.getByText(text,{exact:true}).waitFor()
