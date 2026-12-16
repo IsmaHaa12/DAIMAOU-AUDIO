@@ -485,3 +485,48 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
  .player-bar{grid-template-columns:minmax(0,1fr) auto minmax(120px,1fr);grid-template-rows:auto;padding-bottom:5px}
  .player-bar .seek{grid-column:3;grid-row:1}
 }
+
+
+/* Mobile floating dock — compact playback pill and separate navigation pill.
+   Seek and previous remain available in the full listening screen. */
+@media(max-width:740px),(max-width:960px) and (max-height:480px){
+ main,main.folded{padding-bottom:env(safe-area-inset-bottom,0px)}
+ main:not(.view-now)>.player-bar{
+   grid-template-columns:minmax(0,1fr) auto;
+   grid-template-rows:auto;gap:4px;
+   margin:0 10px 8px;padding:7px 10px;
+   border:1px solid #ffffff19;border-radius:999px;
+   background:linear-gradient(115deg,#24292e,#29272e 65%,#362c46);
+   box-shadow:0 4px 14px #0003;
+ }
+ main:not(.view-now)>.player-bar .summary{grid-row:1;grid-column:1;gap:10px}
+ main:not(.view-now)>.player-bar .summary .thumbnail{border-radius:12px}
+ main:not(.view-now)>.player-bar .summary span{font-size:14px}
+ main:not(.view-now)>.player-bar .summary small{font-size:12px;color:#b6b3bd}
+ main:not(.view-now)>.player-bar .transport{grid-row:1;grid-column:2}
+ main:not(.view-now)>.player-bar .transport button:first-child{display:none}
+ main:not(.view-now)>.player-bar .transport button.primary{background:transparent;color:#fff}
+ main:not(.view-now)>.player-bar .transport svg{width:22px;height:22px}
+ main:not(.view-now)>.player-bar .seek{display:none}
+ main:not(.view-now)>nav{
+   order:1;margin:0 10px 8px;padding:4px;gap:2px;
+   background:#171719;border:1px solid #ffffff19;border-radius:999px;
+   box-shadow:0 4px 14px #0003;align-items:center;
+ }
+ main:not(.view-now)>nav .nav-group>button{
+   flex:1 1 0;min-width:0;min-height:51px;height:51px;
+   margin:0;padding:3px 0;border:0;border-radius:999px;
+   flex-direction:column;justify-content:center;gap:3px;color:#aaa9b0;
+ }
+ main:not(.view-now)>nav .nav-group>button[aria-current=page]{
+   color:#fff;background:#ffffff19;border:0;
+ }
+ main:not(.view-now)>nav .nav-group>button[aria-current=page] svg{color:#fff}
+ main:not(.view-now)>nav .nav-group>button svg{width:19px;height:19px}
+ main:not(.view-now)>nav .nav-group>button b{font-size:10px;line-height:1.2}
+}
+@media(max-width:960px) and (max-height:480px){
+ main:not(.view-now)>nav .nav-group>button{min-height:44px;height:44px;flex-direction:row;gap:5px}
+ main:not(.view-now)>.player-bar{padding-block:3px;margin-bottom:5px}
+ main:not(.view-now)>nav{margin-bottom:5px}
+}
