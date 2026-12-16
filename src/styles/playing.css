@@ -530,3 +530,34 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
  main:not(.view-now)>.player-bar{padding-block:3px;margin-bottom:5px}
  main:not(.view-now)>nav{margin-bottom:5px}
 }
+
+
+/* Floating desktop transport: overlay the workspace instead of reserving a footer row.
+   Keep the existing mobile dock and integrated Now Playing transport unchanged. */
+@media(min-width:961px) and (min-height:481px){
+ main:not(.view-now){
+   --floating-player-clearance:112px;
+   grid-template-rows:minmax(0,1fr);
+ }
+ main:not(.view-now)>.scroll-area{
+   scroll-padding-bottom:var(--floating-player-clearance);
+ }
+ main:not(.view-now)>.scroll-area>.workspace{
+   padding-bottom:var(--floating-player-clearance);
+ }
+ main:not(.view-now)>.player-bar{
+   position:fixed;
+   z-index:10;
+   bottom:12px;
+   left:calc(var(--rail) + (100% - var(--rail)) / 2);
+   transform:translateX(-50%);
+   width:min(calc(100% - var(--rail) - 32px),1050px);
+   margin:0;
+   min-height:78px;
+   background:linear-gradient(115deg,#383641f2,#282a31f2);
+   backdrop-filter:blur(18px);
+   -webkit-backdrop-filter:blur(18px);
+   box-shadow:0 8px 32px #0006;
+   transition:left var(--ease),width var(--ease);
+ }
+}
