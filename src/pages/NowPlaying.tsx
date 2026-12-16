@@ -62,7 +62,7 @@ export function NowPlaying({jump,track,engine,db,audio,playing,player,immersive,
       </div>
       <section className="listen-queue" hidden={view!=='queue'}>
         <h2>Up Next</h2><p>{track?'Playing from '+(track.album||'your library'):'Your playback queue'}</p>
-        {upcoming.length?<div className="listen-queue-list">{upcoming.map(t=><button key={t.id} className="home-track" onClick={()=>select(t,queue)} aria-label={'Play '+t.title}><Cover thumbnail blob={t.cover}/><span><strong>{t.title}</strong><small>{t.artist||'Unknown Artist'}</small></span></button>)}</div>:<div className="listen-empty"><ListMusic/><strong>Nothing in Up Next</strong><p>Songs you play next appear here.</p></div>}
+        {upcoming.length?<div className="listen-queue-list">{upcoming.map(t=><button key={t.id} className="home-track" onClick={()=>select(t,queue)} aria-label={'Play '+t.title+' '+(t.artist||'Unknown Artist')}><Cover thumbnail blob={t.cover}/><span><strong>{t.title}</strong><small>{t.artist||'Unknown Artist'}</small></span></button>)}</div>:<div className="listen-empty"><ListMusic/><strong>Nothing in Up Next</strong><p>Songs you play next appear here.</p></div>}
       </section>
       <div className="feature" id="lyrics" tabIndex={-1} hidden={view!=='lyrics'}>
         <header><h2><MicVocal/>Lyrics</h2>
