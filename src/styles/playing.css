@@ -63,3 +63,51 @@
 }
 
 
+/* OBSIDIAN II — visual layer only; preserve responsive geometry. */
+:root{
+  --bg:#0c0e13;--panel:#151820;--raised:#222732;--ink:#f0f1f7;
+  --muted:#b1b7c7;--line:#343a47;--violet:#bba9ed;--radius:5px;
+}
+nav{background:#101218}
+.mast{background:#11141b}
+nav button[aria-current]{background:#242938}
+button,select,input:not([type=range]),textarea{border-color:#485064}
+button:not(:disabled):hover,button[aria-pressed=true]{background:#30364a;border-color:#8d7dbb;color:#eee7ff}
+button.primary{color:#171421}
+button.primary:not(:disabled):hover{background:#d6c8fa;color:#171421}
+.panel{box-shadow:0 8px 24px #00000018}
+.page-title h1{font-weight:750;letter-spacing:-.045em}
+.page-title small{padding:5px 8px;border:1px solid var(--line);border-radius:3px}
+.hero{background:linear-gradient(125deg,#29283a,#151820 75%)}
+.hero::after{height:3px;opacity:.7}
+.hero .art,.record .art{border:1px solid #ffffff20;border-radius:4px}
+.now{background:radial-gradient(ellipse at 12% 8%,var(--ambient,#363148),transparent 72%),var(--panel)}
+.record h3{font-weight:750}
+.companion .feature{border-color:var(--line)}
+.companion .lyrics button[aria-current]{background:#bba9ed19}
+.player-bar{background:#151820;border-top-color:#3b4251}
+.transport button.primary{border-radius:50%}
+.thumbnail{border-radius:3px}
+.screen,.lab .chart,.lab .bands{background:#10131a}
+.chart i,.chart em{border-color:#353b49}
+.row.selected{background:#262a38}
+.grid .row,.showcase article{border-radius:5px;background:#191d26}
+.grid .track .art{border-radius:3px}
+@media(hover:hover){
+ .grid .row:hover,.showcase article:hover{border-color:#81769e}
+}
+@media(min-width:961px) and (min-height:481px){
+ .mast{height:64px}
+ .workspace{padding-top:28px}
+ .now{gap:5%}
+ .record .art{box-shadow:0 20px 48px #00000055}
+}
+@media(min-width:1100px) and (max-height:920px){
+ .view-lab .mast{height:56px}
+ .view-lab .workspace{padding-block:10px}
+}
+@media(max-width:740px),(max-width:960px) and (max-height:480px){
+ nav{background:#151820}
+ .page-title small{padding:3px 5px}
+ .panel{box-shadow:none}
+}
