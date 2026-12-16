@@ -368,3 +368,42 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
  nav .library-shortcuts{display:none}
 }
 @media(prefers-reduced-motion:reduce){nav .nav-group button{transition:none}}
+
+
+/* Engineering workspaces — Music First visual language, unchanged DSP controls. */
+.view-lab .lab,.view-analyzer .scope,.view-iem .devices{
+ background:#222327;border-color:#ffffff0d;border-radius:12px;box-shadow:none
+}
+.view-lab .lab>header h2{font-size:19px;font-weight:650}
+.view-lab .lab .modes{gap:4px;padding:3px;background:#18191c;border-radius:24px}
+.view-lab .lab .modes button{border:0;border-radius:20px;background:transparent;color:var(--muted);min-height:38px}
+.view-lab .lab .modes button[aria-pressed=true]{background:#38363f;color:var(--ink)}
+.view-lab .gain-strip{background:#191a1e;border-radius:8px}
+.view-lab .lab .chart{background:#191a1e;border-radius:5px}
+.view-lab .chart i,.view-lab .chart em,.view-iem .chart i,.view-iem .chart em{border-color:#ffffff15}
+.view-lab .lab .bands{background:#191a1e;border-radius:8px}
+.view-lab .lab .bands label{border-color:#ffffff0a}
+.view-lab .lab .bands label:first-child{border-left:0}
+.view-lab .lab .bands input{background:linear-gradient(#c5b5ef88,#c5b5ef88) center/14px 1px no-repeat,linear-gradient(#68646f,#68646f) center/3px 100% no-repeat}
+.view-lab .lab .bands input::-webkit-slider-thumb{border-radius:5px;border:0;background:linear-gradient(#d6caf5 43%,#76698f 44% 55%,#d6caf5 56%)}
+.view-lab .lab .bands input::-moz-range-thumb{border-radius:5px;border:0;background:#d6caf5}
+.view-lab .lab .presets:not(.modes) button{background:#ffffff08;border-color:#ffffff12;border-radius:8px}
+.view-lab .lab .presets:not(.modes) button[aria-pressed=true]{background:#c5b5ef22;border-color:#c5b5ef55}
+.view-lab .filter-row{border-color:#ffffff12}
+.view-lab .params input,.view-lab .filter-title select,.view-analyzer .scope select{background:#191a1e;border-color:#ffffff15;border-radius:8px}
+.view-lab .preview{border-radius:8px;background:#191a1e}
+.view-analyzer .scope .options{gap:8px}
+.view-analyzer .scope .screen{background:#16171a;border-radius:10px;overflow:hidden}
+.view-analyzer .scope .readings{padding:10px 12px;background:#191a1e;border-radius:8px}
+.view-analyzer .scope label{color:var(--muted)}
+.view-iem .devices .showcase article{background:#ffffff04;border-color:#ffffff10;border-radius:12px;transition:background 180ms ease,border-color 180ms ease}
+.view-iem .devices .showcase article:hover{background:#ffffff08}
+.view-iem .devices .showcase .chosen{border-color:var(--violet)}
+.view-iem .product img,.view-iem .product>svg.lucide{background:radial-gradient(ellipse,#3c3747,#1b1c20);border-radius:8px}
+.view-iem .product strong{font-size:17px;font-weight:650}
+.view-iem .product small{font:12px system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.view-iem .product span{color:var(--muted);font-size:13px}
+.view-iem .device-actions button,.view-iem .file-picker{border-radius:8px}
+.iem-editor{border-radius:14px;background:#242528;border-color:#ffffff25}
+.iem-editor input,.iem-editor textarea,.iem-editor select{background:#191a1e;border-color:#ffffff18;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.view-iem .devices .showcase article{transition:none}}
