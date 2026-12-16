@@ -34,7 +34,7 @@ export function Shell({page,navigate,children,player,playing,busy,session,upload
         ] as const).map(([category,label,Icon])=><button key={category} title={label} aria-label={'Browse '+label} aria-current={page==='library'&&libraryCategory===category?'page':undefined} onClick={()=>openCategory(category)}><Icon/><span>{label}</span></button>)}</div>}
       </div>)}
       <div className="rail-end">
-        <small>OBSIDIAN II / V1.0.0-RC.3</small>
+        <small>OBSIDIAN II / V1.0.0</small>
         <button onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}
           title={collapsed?'Expand sidebar':'Collapse sidebar'} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'}>
           {collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}<span>Collapse sidebar</span>

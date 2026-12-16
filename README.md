@@ -1,8 +1,8 @@
-# DAIMAOU//AUDIO — OBSIDIAN
+# DAIMAOU//AUDIO — OBSIDIAN II
 
 **A local-first music player for the web, developed by IsmaHaa.** Import a music folder, browse albums and artists, and tune playback with a 10-band graphic EQ or a parametric equalizer. DAIMAOU//AUDIO runs in the browser using the Web Audio API. There is no account, music upload or hosted audio service.
 
-**Current build** · `v1.0.0-rc.3` · Feature freeze · [MIT license](LICENSE)
+**Current build** · `v1.0.0` · [MIT license](LICENSE)
 
 [Installation](#installation) · [User guide](GUIDE.md) · [Gallery](screenshots/README.md) · [Compatibility](#audio-formats-and-browsers) · [Release checks](RELEASE.md)
 
@@ -26,11 +26,11 @@
 
 [Now Playing on mobile](screenshots/player-mobile.png) · [Album detail on mobile](screenshots/album-detail-mobile.png) · [Full desktop and mobile gallery](screenshots/README.md)
 
-All screenshots use synthetic tracks and local artwork fixtures.
+Gallery screenshots use synthetic tracks and local artwork fixtures and may show the earlier OBSIDIAN interface.
 
 ## Installation
 
-This repository is in release preparation. There is no published download or hosted player linked here.
+Web player: [DAIMAOU//AUDIO](https://daimaou-audio-ihaa.netlify.app/). For a local build, follow the steps below.
 
 1. Install Node.js 22.13 or later in the 22 series, with npm.
 2. From the project directory, build and serve the production app.
