@@ -1,6 +1,6 @@
-# DAIMAOU//AUDIO v1.0.0 — OBSIDIAN
+# DAIMAOU//AUDIO v1.0.0 — OBSIDIAN II
 
-**Draft for owner review.** The current package is v1.0.0-rc.3. No final version, tag, hosted release or deployment has been issued.
+**Release notes · 16 December 2026.** The OBSIDIAN II redesign passed CI #27 and was merged to main. The version-only release update requires its own verification before tagging.
 
 Developed by IsmaHaa · MIT
 
@@ -10,7 +10,11 @@ Import local music files or select a folder and its subfolders. The importer che
 
 ## Organize your collection
 
-Browse tracks, albums, artists and playlists in the responsive OBSIDIAN interface. Album cards use locally embedded artwork. Open an album to play in disc and track order, or shuffle a separate queue. Desktop and mobile controls share the same playback session.
+Browse tracks, albums, artists and playlists in the responsive OBSIDIAN II interface. Album cards use locally embedded artwork. Open an album to play in disc and track order, or shuffle a separate queue. Desktop and mobile controls share the same playback session.
+
+## OBSIDIAN II interface
+
+Music-first Home, quick picks, album and artist shelves, immersive Now Playing with Up Next, and floating mobile controls. Automated WCAG checks returned zero violations in CI #27; manual screen-reader testing remains outstanding.
 
 ## Adjust and inspect the sound
 

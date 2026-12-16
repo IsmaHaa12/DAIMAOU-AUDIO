@@ -1,10 +1,10 @@
-# DAIMAOU//AUDIO — OBSIDIAN Release Candidate
+# DAIMAOU//AUDIO — OBSIDIAN II Release Validation
 
-v1.0.0-rc.3 · IsmaHaa · 13 December 2026
+v1.0.0 · IsmaHaa · 16 December 2026
 
 ## Owner review
 
-Feature freeze is in effect. This is a local release candidate. [Draft v1.0.0 release notes](RELEASE_NOTES.md) are prepared for review. No repository has been initialized in this workspace.
+Owner approved the OBSIDIAN II merge. [CI #27](https://github.com/IsmaHaa12/DAIMAOU-AUDIO/actions/runs/49789649600) passed all configured checks on ff5abc1, including zero observed frame gaps and zero axe violations. Earlier intermittent frame gaps remain unexplained. Version-only release changes require a fresh CI pass. Historical RC validation details below retain their original scope. See [release notes](RELEASE_NOTES.md).
 
 **Proposed GitHub description**
 

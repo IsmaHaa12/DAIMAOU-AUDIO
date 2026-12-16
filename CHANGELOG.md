@@ -1,11 +1,20 @@
 ﻿# Changelog
 
-## Unreleased · Feature freeze on v1.0.0-rc.3
+## v1.0.0 — OBSIDIAN II
+
+16 Desember 2026 · IsmaHaa
+
+- Music-first Home with quick picks, album and artist shelves, immersive Now Playing, Up Next, and floating mobile navigation and transport.
+- Improved accessibility using native button names; updated regression fixtures for navigation and file import.
+- CI #27 passed all configured checks on commit ff5abc1, including zero measured frame gaps and zero automated axe violations. Earlier intermittent frame gaps remain unexplained.
+- No redesign changes to DSP algorithms, IndexedDB schema or dependencies.
+
+### Release preparation inherited from RC.3
 
 - Hardened the real-playback EQ continuity checks with a sample-rate-matched, non-looping WAV, worklet acknowledgements, a measured settling interval and simultaneous source/output diagnostics. The original residual and silence limits still apply.
 - Updated checkout and setup-node to v6. The application build still uses Node 22 and Pages still requires explicit publication from the default branch.
 - Fixed a data-loss race when a stale tab removed a track or changed playlist membership. Updates now use the latest stored memberships in a single read/write transaction.
-- Added two-tab persistence and synthetic FLAC playback tests, repository issue templates, a user guide and [draft release notes](RELEASE_NOTES.md). The version stays at RC.3 pending owner approval.
+- Added two-tab persistence and synthetic FLAC playback tests, repository issue templates, a user guide and [draft release notes](RELEASE_NOTES.md). These checks were added during RC.3 preparation.
 
 ## v1.0.0-rc.3 — Library Organization Update
 
