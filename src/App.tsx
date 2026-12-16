@@ -17,8 +17,6 @@ const NowPlaying=lazy(()=>import('./pages/NowPlaying').then(m=>({default:m.NowPl
 const IEMManager=lazy(()=>import('./components/IEMManager').then(m=>({default:m.IEMManager})))
 const Equalizer=lazy(()=>import('./components/Equalizer'))
 
-const compactQuery = '(max-width:740px), (max-width:960px) and (max-height:480px)'
-
 export default function App() {
   const library=useLibrary()
   const {database,tracks,lists,busy,session,importFiles}=library
@@ -30,13 +28,6 @@ export default function App() {
   const [page,setPage] = useState<Page>('overview')
   const [visited,visit]=useState<Partial<Record<Page,boolean>>>({})
   const [jump,setJump]=useState<{id:string}>()
-  const [compact,setCompact] = useState(()=>matchMedia(compactQuery).matches)
-  useEffect(()=>{
-    const media = matchMedia(compactQuery)
-    const sync = ()=>setCompact(media.matches)
-    media.addEventListener('change',sync)
-    return ()=>media.removeEventListener('change',sync)
-  },[])
   const {immersive,toggle}=useImmersive()
   const upload = useRef<HTMLInputElement>(null)
   function navigate(id:Page) {
@@ -52,7 +43,7 @@ export default function App() {
     setJump({id})
   }
   const chooseFiles=()=>upload.current?.click()
-  const inline = compact && page==='now'
+  const inline = page==='now'
   const player = <Player shortcut={shortcut} inline={inline} audio={audio} current={current} playing={playing} open={()=>navigate('now')}
       previous={controls.previous} next={controls.next} toggle={playing?controls.pause:controls.play}/>
   return <Shell immersive={immersive} page={page} navigate={navigate} player={!inline && player} playing={playing}
