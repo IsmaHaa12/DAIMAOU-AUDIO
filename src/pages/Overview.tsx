@@ -1,5 +1,5 @@
 import {useMemo} from 'react'
-import {albumKey} from '../utils/albumKey'
+import {catalog} from '../services/catalog'
 ﻿import {ArrowUpRight,AudioLines,Disc3,Library,SlidersVertical} from 'lucide-react'
 import {Cover} from '../components/Player'
 import {Analyzer} from '../components/Analyzer'
@@ -24,12 +24,36 @@ function matching({profile,preamp,gains}:DSP){
 }
 
 type Props={current?:Track,engine:AudioEngine|null,playing:boolean,tracks:Track[],lists:number,
-  navigate:Navigate,upload:()=>void,iem:string,dsp:DSP}
-export function Overview({current,engine,playing,tracks,lists,navigate,upload,iem,dsp}:Props){
+  navigate:Navigate,upload:()=>void,iem:string,dsp:DSP,select:(track:Track,order?:Track[])=>void}
+export function Overview({current,engine,playing,tracks,lists,navigate,upload,iem,dsp,select}:Props){
   const {profile,enabled,preamp}=dsp
-  const albumCount=useMemo(()=>new Set(tracks.map(albumKey)).size,[tracks])
+  const {albums,artists}=useMemo(()=>catalog(tracks),[tracks])
+  const albumCount=albums.length
   const bypass=typeof AudioContext==='undefined' || !enabled || (profile && !valid(profile,engine?.context.sampleRate??48000))
   return <div className="overview">
+    {tracks.length>0 && <>
+      <section className="home-shelf home-tracks">
+        <header><h2>Quick picks</h2><button onClick={()=>navigate('library')}>View library <ArrowUpRight/></button></header>
+        <div className="home-track-grid">{tracks.slice(0,16).map(t=>
+          <button key={t.id} className="home-track" onClick={()=>select(t,tracks)} aria-label={'Play '+t.title}>
+            <Cover thumbnail blob={t.cover}/><span><strong>{t.title}</strong><small>{t.artist||'Unknown Artist'}</small></span>
+          </button>)}</div>
+      </section>
+      <section className="home-shelf">
+        <header><h2>Your albums</h2><button onClick={()=>navigate('library')}>View library <ArrowUpRight/></button></header>
+        <div className="home-albums">{albums.slice(0,24).map(a=>
+          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)} aria-label={'Play album '+a.title}>
+            <Cover blob={a.cover}/><strong>{a.title}</strong><small>{a.artist}</small>
+          </button>)}</div>
+      </section>
+      <section className="home-shelf">
+        <header><h2>Artists</h2></header>
+        <div className="home-albums home-artists">{artists.slice(0,24).map(a=>
+          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)} aria-label={'Play artist '+a.name}>
+            <Cover blob={a.albums[0]?.cover}/><strong>{a.name}</strong><small>{a.tracks.length} tracks</small>
+          </button>)}</div>
+      </section>
+    </>}
     <section className="panel hero">
       <Cover blob={current?.cover}/>
       <div className="hero-copy">
