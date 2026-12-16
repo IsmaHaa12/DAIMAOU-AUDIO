@@ -322,13 +322,17 @@ try {
           this.stats=[0,1].map(()=>({a:0,b:0,n:0,quiet:0,max:0,at:null}))
           this.blocks=this.gaps=this.clockRounding=0
           this.next=this.finish=null
+          this.gapDetails=[]
         }
         process(inputs){
           if(!this.stats) return true
           // currentFrame may truncate a floating-point time by one sample.
           if(this.next!==null && currentFrame!==this.next){
             if(Math.abs(currentFrame-this.next)===1) this.clockRounding++
-            else this.gaps++
+            else {
+              this.gaps++
+              if(this.gapDetails.length<64)this.gapDetails.push({block:this.blocks,expected:this.next,actual:currentFrame,delta:currentFrame-this.next,outputLength:inputs[0][0]?.length??0,sourceLength:inputs[1][0]?.length??0})
+            }
           }
           this.next=currentFrame+(inputs[0][0]?.length ?? inputs[1][0]?.length ?? 128)
           for(let i=0;i<2;i++){
@@ -352,7 +356,7 @@ try {
           if(this.finish!==null && currentFrame>=this.finish){
             const [out,source]=this.stats
             this.port.postMessage([this.blocks,out.quiet,out.max,
-              {frame:out.at,sourceFrame:source.at,sourceMax:source.max,sourceQuiet:source.quiet,gaps:this.gaps,clockRounding:this.clockRounding}])
+              {frame:out.at,sourceFrame:source.at,sourceMax:source.max,sourceQuiet:source.quiet,gaps:this.gaps,clockRounding:this.clockRounding,gapDetails:this.gapDetails}])
             this.finish=null
           }
           return true
