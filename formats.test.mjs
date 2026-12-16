@@ -50,6 +50,7 @@ try{
         throw error
       })
       await button(p,'Now Playing').click()
+      await p.getByRole('button',{name:'Signal path',exact:true}).click()
       await p.locator('.signal').getByText('FLAC',{exact:true}).waitFor()
       await p.locator('.signal').getByText('44.1 kHz',{exact:true}).waitFor()
       await p.waitForFunction(()=>/Peak -[0-9]/.test(document.querySelector('.signal .peak').textContent))
