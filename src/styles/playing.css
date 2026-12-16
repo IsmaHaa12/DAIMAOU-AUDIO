@@ -335,7 +335,6 @@ main.view-now{grid-template-rows:minmax(0,1fr)}
 @keyframes listen-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:961px) and (min-height:650px){
  .view-now .now.panel{padding-bottom:60px}
- .view-now .integrated .volume{position:absolute;bottom:16px;right:24px;width:min(200px,30%);justify-content:flex-end}
 }
 @media(min-width:961px) and (max-height:760px){
  .view-now .now .record{width:min(100%,42dvh,460px)}
@@ -409,33 +408,22 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
 @media(prefers-reduced-motion:reduce){.view-iem .devices .showcase article{transition:none}}
 
 
-/* Fix listening volume: absolute grid children must not inherit footer grid lines. */
+
+/* Final listening transport: volume remains in normal flow on every viewport. */
+.view-now .integrated{
+ display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.view-now .integrated .transport{width:100%;justify-content:center}
 .view-now .integrated .volume{
-  grid-column:auto;
-  grid-row:auto;
-  display:flex;
-  align-items:center;
-  gap:8px;
+ position:static;inset:auto;grid-column:auto;grid-row:auto;
+ display:flex;align-items:center;justify-content:center;
+ width:100%;max-width:none;gap:10px;margin-top:2px;
 }
+.view-now .integrated .volume button{width:44px;height:44px;flex:none}
 .view-now .integrated .volume input[type=range]{
-  flex:0 1 120px;
-  width:120px;
-  min-width:72px;
-  max-width:120px;
+ flex:0 1 140px;width:140px;min-width:0;max-width:140px;
 }
-@media(min-width:961px) and (min-height:650px){
-  .view-now .integrated .volume{
-    position:absolute;
-    inset:auto 24px 16px auto;
-    width:180px;
-    max-width:calc(100% - 48px);
-    justify-content:flex-end;
-  }
-}
-@media(max-width:960px),(max-height:649px){
-  .view-now .integrated .volume{
-    position:static;
-    width:100%;
-    justify-content:flex-end;
-  }
+@media(max-width:740px){
+ .view-now .integrated{gap:6px}
+ .view-now .integrated .volume input[type=range]{min-height:44px}
 }
