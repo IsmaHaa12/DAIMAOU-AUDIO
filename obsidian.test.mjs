@@ -1,5 +1,5 @@
 import {preferTracks} from './release.fixture.mjs'
-import {button as findButton} from './release.fixture.mjs'
+import {navigate,button as findButton} from './release.fixture.mjs'
 import assert from 'node:assert/strict'
 
 export async function obsidian(browser,url,stage){
@@ -21,12 +21,13 @@ export async function obsidian(browser,url,stage){
  assert.equal(await page.locator('.library').evaluate(el=>getComputedStyle(el).animationName),'none')
  await page.emulateMedia({reducedMotion:'no-preference'})
  for(const name of ['Overview','Now Playing','Library','Audio Lab','Live Analyzer','IEM Profiles']){
-   await button(name).click()
-   assert.equal(await button(name).getAttribute('aria-current'),'page')
+   await navigate(page,name)
+   if(name==='Now Playing') await page.getByRole('button',{name:'Close Now Playing'}).waitFor()
+   else assert.equal(await button(name).getAttribute('aria-current'),'page')
    assert.equal(await page.locator('audio').count(),1)
    assert.ok(await page.evaluate(()=>document.querySelector('.scroll-area').scrollWidth<=document.querySelector('.scroll-area').clientWidth),name)
  }
- await button('Overview').click()
+ await navigate(page,'Overview')
  assert.equal(await page.getByRole('slider',{name:'Preamp'}).count(),0)
  if(stage==='shell'||stage==='gallery') await page.screenshot({path:'screenshots/empty.png',animations:'disabled'})
  await button('Show lyrics').click()
@@ -34,21 +35,21 @@ export async function obsidian(browser,url,stage){
  await button('Fullscreen').click()
  await page.locator('main.immersive').waitFor()
  await button('Exit fullscreen').click()
- await button('Show signal path').click()
+ await page.getByRole('button',{name:'Signal path',exact:true}).click()
  await page.locator('#signal').waitFor()
- await button('Overview').click()
+ await navigate(page,'Overview')
  await button('Open Audio Laboratory').click()
  assert.equal(await page.locator('.bands input:visible').count(),10)
  await button('Parametric EQ').click()
  await button('Add filter').click()
  assert.ok(await page.getByLabel('Gain 1',{exact:true}).isVisible())
- await button('Library').click()
+ await navigate(page,'Library')
  await button('Grid view').click()
  await button('List view').click()
  for(const [width,height] of [[320,568],[390,844],[568,320],[932,430],[768,1024]]){
    await page.setViewportSize({width,height})
    for(const name of ['Overview','Now Playing','Library','Audio Lab','Live Analyzer','IEM Profiles']){
-     await button(name).click()
+     await navigate(page,name)
      const issues=await page.evaluate(()=>{
        const area=document.querySelector('.scroll-area')
        const nav=document.querySelector('nav')
@@ -68,7 +69,7 @@ export async function obsidian(browser,url,stage){
    }
  }
  await page.setViewportSize({width:1366,height:920})
- await button('Library').click()
+ await navigate(page,'Library')
  // Local synthetic music fixture with decaying harmonics and stereo movement.
  await page.locator('input[multiple]:not([webkitdirectory])').evaluate(input=>{
    const transfer=new DataTransfer()
@@ -106,7 +107,7 @@ export async function obsidian(browser,url,stage){
  await button('List view').click()
  await button('Moonrise.wav').click()
  await page.locator('audio').evaluate(el=>el.loop=true)
- await button('Audio Lab').click()
+ await navigate(page,'Audio Lab')
  await button('Graphic EQ').click()
  await button('V-shape').click()
  await page.setViewportSize({width:1366,height:768})
@@ -119,15 +120,19 @@ export async function obsidian(browser,url,stage){
  console.log('Laptop layout',bounds)
  if(stage==='shell'||stage==='gallery')await page.screenshot({path:'screenshots/lab-laptop.png'})
  assert.ok(bounds.bottom<=bounds.bar)
- await button('Now Playing').click()
+ await navigate(page,'Now Playing')
+ await page.getByRole('button',{name:'Signal path',exact:true}).click()
  await page.locator('.instrumental-scope canvas').waitFor()
+ const alignment=await page.evaluate(()=>{const a=document.querySelector('.integrated .seek input').getBoundingClientRect(),b=document.querySelector('.integrated .volume input').getBoundingClientRect();return [Math.abs(a.left-b.left),Math.abs(a.width-b.width)]})
+ assert.ok(alignment.every(n=>n<=1),'seek and volume alignment')
+ await page.getByRole('button',{name:'Lyrics',exact:true}).click()
  await page.waitForTimeout(260)
  if(stage==='shell'||stage==='gallery')await page.screenshot({path:'screenshots/player-instrumental.png'})
  await page.setViewportSize({width:1366,height:920})
  await page.getByLabel('Import lyrics').setInputFiles({name:'Moonrise.lrc',mimeType:'text/plain',buffer:Buffer.from(
    '[00:00.00]Violet over water\n[00:01.00]The city folds away\n[00:03.00]A single light along the shore\n[00:06.00]The last train slips behind the hills\n[00:09.00]A quiet sky, a silver thread\n[00:13.00]We follow it home\n[00:17.00]Moonrise on the water')})
  await page.locator('.lyrics button').first().waitFor()
- await button('IEM Profiles').click()
+ await navigate(page,'IEM Profiles')
  for(const [width,height] of [[320,568],[568,320]]){
    await page.setViewportSize({width,height})
    await button('Add IEM').click()
@@ -142,7 +147,7 @@ export async function obsidian(browser,url,stage){
  await button('Add IEM').click()
  await page.getByLabel('IEM name').fill('Listening setup B')
  await button('Save IEM').click()
- await button('Overview').click()
+ await navigate(page,'Overview')
  await page.getByText('Listening setup A',{exact:true}).first().waitFor()
  assert.equal(await page.locator('.summary-dsp dd').nth(1).textContent(),'V-shape')
  await button('Pause').click()
@@ -152,7 +157,7 @@ export async function obsidian(browser,url,stage){
    for(const [width,height,suffix] of [[1366,960,''],[390,844,'-mobile']]){
      await page.setViewportSize({width,height})
      for(const [name,id] of [['Overview','overview'],['Now Playing','player'],['Library','library'],['Audio Lab','lab'],['Live Analyzer','analyzer'],['IEM Profiles','iem']]){
-       await button(name).click()
+       await navigate(page,name)
        await page.mouse.move(0,0)
        await page.waitForTimeout(420)
        await page.screenshot({path:'screenshots/'+id+suffix+'.png',animations:'disabled'})

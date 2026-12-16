@@ -39,3 +39,17 @@ export const upload=p=>p.locator('input[type=file][multiple]:not([webkitdirector
 export const preferTracks=target=>target.addInitScript(()=>{
   if(window===window.top && location.protocol==='http:')localStorage.setItem('daimaou.library.category','Tracks')
 })
+
+ // Navigate through the public UI; listening mode deliberately hides the sidebar.
+export async function navigate(p,name){
+  const close=p.getByRole('button',{name:'Close Now Playing',exact:true})
+  // Wait for the route, not the lazy-loaded close button, before leaving listening mode.
+  if(await p.locator('main.view-now').count()){
+    if(name==='Now Playing'){await close.waitFor();return}
+    await close.click()
+    await p.locator('main.view-overview').waitFor()
+    if(name==='Overview')return
+  }
+  await button(p,name).click()
+  if(name==='Now Playing')await close.waitFor()
+}

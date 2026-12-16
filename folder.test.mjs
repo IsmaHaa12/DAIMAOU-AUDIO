@@ -162,6 +162,7 @@ async function run(channel){
     }
     assert.deepEqual(errors,[])
     const fallback=await browser.newPage({viewport:{width:320,height:568}})
+    await preferTracks(fallback)
     await fallback.addInitScript(()=>{delete HTMLInputElement.prototype.webkitdirectory})
     await fallback.goto(server.url)
     await button(fallback,'Import music').click()
@@ -169,7 +170,18 @@ async function run(channel){
     const picker=fallback.waitForEvent('filechooser')
     await button(fallback,'Import files').click()
     await (await picker).setFiles([join(mixed,'song.wav'),join(mixed,'disc','nested','other.wav')])
-    await fallback.locator('.library-top h2').filter({hasText:'2'}).waitFor()
+    // File (not folder) imports intentionally dismiss progress on completion.
+    await fallback.locator('input[type=file][multiple]:enabled').waitFor({state:'attached'})
+    await fallback.locator('.import-progress').waitFor({state:'hidden'})
+    await button(fallback,'Library').click()
+    await button(fallback,'song.wav').waitFor()
+    await button(fallback,'other.wav').waitFor()
+    assert.equal(await fallback.locator('.track').count(),2)
+    await fallback.reload()
+    await button(fallback,'Library').click()
+    await button(fallback,'song.wav').waitFor()
+    await button(fallback,'other.wav').waitFor()
+    assert.equal(await fallback.locator('.track').count(),2)
     console.log(channel,'fallback multi-file OK')
   }finally{await browser.close()}
 }

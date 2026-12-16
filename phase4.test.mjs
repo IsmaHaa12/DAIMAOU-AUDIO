@@ -134,6 +134,12 @@ export async function phase4(page) {
     await page.setViewportSize({width,height:800})
     assert.ok(await page.evaluate(()=>[document.documentElement,document.querySelector('.scroll-area'),document.querySelector('.lab')].every(el=>el.scrollWidth<=el.clientWidth+1)), 'PEQ overflow '+width)
   }
+  // Diagnostic control: same graph and probe, no UI changes during this window.
+  // Do not replace or relax the strict mode-transition assertions below.
+  await page.evaluate(()=>window.readProbe('reset'))
+  await page.waitForTimeout(1200)
+  const idle=await page.evaluate(()=>window.readProbe('stats'))
+  console.log('PEQ idle control: blocks, silent blocks, residual and frame diagnostics',idle)
   await page.evaluate(()=>window.readProbe('reset'))
   for(let i=0;i<3;i++){
     await button('Graphic EQ').click()

@@ -1,3 +1,14 @@
+// Preview origins must not hold old builds behind the production offline cache.
+const previewHost = /^(deploy-preview-\\d+|[^.]+)--daimaou-audio-ihaa\\.netlify\\.app$/.test(self.location.hostname)
+if(previewHost){
+  self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+  self.addEventListener('activate',event=>event.waitUntil((async()=>{
+    const prefix='daimaou:'+self.registration.scope+':'
+    for(const key of await caches.keys())if(key.startsWith(prefix))await caches.delete(key)
+    await self.clients.claim()
+    await self.registration.unregister()
+  })()))
+}else{
 const prefix='daimaou:'+self.registration.scope+':'
 const cacheName=prefix+'rc3-__BUILD__'
 const assets=[/* ASSETS */]
@@ -20,3 +31,5 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.open(cacheName).then(async cache=>
     await cache.match(key,{ignoreVary:true}) || fetch(request)))
 })
+
+}

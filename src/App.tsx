@@ -11,32 +11,26 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLibrary } from './useLibrary'
 
 import { Player } from './components/Player'
+import {lastCategory,remember,type Category} from './services/catalog'
 
 const MusicLibrary=lazy(()=>import('./pages/Library').then(m=>({default:m.MusicLibrary})))
 const NowPlaying=lazy(()=>import('./pages/NowPlaying').then(m=>({default:m.NowPlaying})))
 const IEMManager=lazy(()=>import('./components/IEMManager').then(m=>({default:m.IEMManager})))
 const Equalizer=lazy(()=>import('./components/Equalizer'))
 
-const compactQuery = '(max-width:740px), (max-width:960px) and (max-height:480px)'
-
 export default function App() {
   const library=useLibrary()
   const {database,tracks,lists,busy,session,importFiles}=library
   const {audio,engine,playing,controls,error,setError,setPlaying,current,select,
-    listId,setListId,chooseCollection,queue,dsp,editor}=usePlayback(tracks,lists)
+    listId,setListId,chooseCollection,queue,playbackQueue,dsp,editor}=usePlayback(tracks,lists)
   const sourceTrack=useSource(current)
   const [iem,setIem]=useState<Pick<IEM,'id'|'name'>>()
   const [imports,setImports]=useState(0)
+  const [libraryCategory,setLibraryCategory]=useState<Category>(lastCategory)
+  const [categoryRequest,setCategoryRequest]=useState<{category:Category,serial:number}>()
   const [page,setPage] = useState<Page>('overview')
   const [visited,visit]=useState<Partial<Record<Page,boolean>>>({})
   const [jump,setJump]=useState<{id:string}>()
-  const [compact,setCompact] = useState(()=>matchMedia(compactQuery).matches)
-  useEffect(()=>{
-    const media = matchMedia(compactQuery)
-    const sync = ()=>setCompact(media.matches)
-    media.addEventListener('change',sync)
-    return ()=>media.removeEventListener('change',sync)
-  },[])
   const {immersive,toggle}=useImmersive()
   const upload = useRef<HTMLInputElement>(null)
   function navigate(id:Page) {
@@ -47,15 +41,21 @@ export default function App() {
     document.querySelector('.scroll-area')?.scrollTo(0,0)
     document.querySelector<HTMLElement>('.page-title h1')?.focus({preventScroll:true})
   }
+  function openCategory(category:Category){
+    remember(category)
+    setLibraryCategory(category)
+    setCategoryRequest(previous=>({category,serial:(previous?.serial??0)+1}))
+    navigate('library')
+  }
   function shortcut(id:'lyrics'|'signal'){
     navigate('now')
     setJump({id})
   }
   const chooseFiles=()=>upload.current?.click()
-  const inline = compact && page==='now'
+  const inline = page==='now'
   const player = <Player shortcut={shortcut} inline={inline} audio={audio} current={current} playing={playing} open={()=>navigate('now')}
       previous={controls.previous} next={controls.next} toggle={playing?controls.pause:controls.play}/>
-  return <Shell immersive={immersive} page={page} navigate={navigate} player={!inline && player} playing={playing}
+  return <Shell libraryCategory={libraryCategory} openCategory={openCategory} immersive={immersive} page={page} navigate={navigate} player={!inline && player} playing={playing}
     busy={busy} session={session} upload={<MusicImport input={upload} busy={busy} run={importFiles}
       showLibrary={()=>{
         setListId('')
@@ -67,11 +67,11 @@ export default function App() {
       onEnded={()=>{setPlaying(false);controls.next?.()}}/>
     {error && <p className="error" role="alert">{error}</p>}
 
-    {page==='overview' && <Overview {...{current,playing,tracks,navigate}} iem={iem?.name??''} lists={lists.length}
+    {page==='overview' && <Overview {...{current,playing,tracks,navigate,select}} iem={iem?.name??''} lists={lists.length}
         engine={engine} upload={chooseFiles} dsp={dsp}/>}
     <Suspense fallback={<p role="status">Loading workspace...</p>}>
       {page==='now' && <NowPlaying jump={jump} track={sourceTrack} db={database} engine={engine}
-          {...{audio,playing,immersive,toggle}} player={inline && player} upload={chooseFiles}/>}
+          {...{audio,playing,immersive,toggle}} player={inline && player} upload={chooseFiles} queue={playbackQueue} select={select} close={()=>navigate('overview')}/>}
       <div hidden={page!=="lab"}>{visited.lab && <Equalizer {...editor} engine={engine}/>}</div>
       <section className="panel feature scope" hidden={page!=="analyzer"}><Analyzer engine={engine} playing={playing}/></section>
       <section className="panel feature devices" hidden={page!=="iem"}>
@@ -80,7 +80,7 @@ export default function App() {
       </section>
       <div hidden={page!=='library'}>
         {visited.library && <MusicLibrary active={page==='library'} key={imports} library={library} queue={queue} current={current} select={select}
-          playing={playing} listId={listId} collection={chooseCollection} upload={chooseFiles}/>}
+          playing={playing} listId={listId} collection={chooseCollection} upload={chooseFiles} categoryRequest={categoryRequest} onCategory={setLibraryCategory}/>}
       </div>
     </Suspense>
   </Shell>

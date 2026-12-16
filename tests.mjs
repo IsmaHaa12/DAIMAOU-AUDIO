@@ -1,5 +1,5 @@
 import {preferTracks} from './release.fixture.mjs'
-import {button as findButton} from './release.fixture.mjs'
+import {navigate,button as findButton} from './release.fixture.mjs'
 import {obsidian} from './obsidian.test.mjs'
 import {phase5} from './phase5.test.mjs'
 import { phase4 } from './phase4.test.mjs'
@@ -47,7 +47,7 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   const button = name => findButton(page,name)
   await page.goto(server.resolvedUrls.local[0])
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
 
   await button('Bass').click()
   assert.equal(await page.getByLabel('31 Hz gain',{exact:true}).inputValue(),'6')
@@ -58,7 +58,7 @@ try {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
   await page.context().setOffline(true)
   await page.reload()
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
   await button('Flat').click()
   console.log('EQ and offline shell passed')
   const wav = Buffer.alloc(32044)
@@ -106,7 +106,7 @@ try {
   await page.getByLabel('Add Beta.wav to playlist').selectOption({label:'Mix'})
   await page.locator('input[type=file][multiple]:not([webkitdirectory]):enabled').waitFor({state:'attached'})
   await page.reload()
-  await button('Library').click()
+  await navigate(page,'Library')
   await page.getByLabel('Collection').selectOption({label:'Mix'})
   await button('Beta.wav').click()
   await page.waitForFunction(() => document.querySelector('audio').currentTime > 0)
@@ -120,10 +120,10 @@ try {
   await button('Delete playlist').click()
   await page.locator('.row').first().getByRole('button',{name:/Actions for/}).click()
   await button('Delete').click()
-  await page.getByText('Music library · 1').waitFor()
+  await page.getByText('Songs · 1').waitFor()
   await page.reload()
-  await button('Library').click()
-  await page.getByText('Music library · 1').waitFor()
+  await navigate(page,'Library')
+  await page.getByText('Songs · 1').waitFor()
   console.log('Offline WAV playback, search, playlists, mobile width and persistence passed')
   // WAV with an embedded ID3v2.3 title and front cover.
   const frame = (key,data) => {
@@ -156,9 +156,10 @@ try {
   },Array.from(sample.buffer))
   await page.getByText('Imported 1 · Duplicates skipped 1').waitFor()
   await page.locator('.track').filter({hasText:'Night'}).click()
-  await button('Now Playing').click()
+  await navigate(page,'Now Playing')
   await page.locator('p').getByText('IsmaHaa · Orbit').waitFor()
   await page.waitForFunction(() => document.querySelector('.art')?.naturalWidth === 1)
+  await page.getByRole('button',{name:'Lyrics',exact:true}).click()
   await page.getByText('Embedded verse').waitFor()
   console.log('Metadata, embedded lyrics, artwork and duplicate detection passed')
   await page.evaluate(async ()=>{
@@ -175,7 +176,7 @@ try {
       await page.setViewportSize({width,height})
       const mobile = w<=430
       for (const name of ['Library','Now Playing','Audio Lab']) {
-        await button(name).click()
+        await navigate(page,name)
         const target = name==='Audio Lab'?'.pre':name==='Library'?'.row:last-child':'.volume'
         await page.locator(target).scrollIntoViewIfNeeded()
         if (name==='Audio Lab' && mobile) await page.locator('.pre').evaluate(el=>el.scrollIntoView({block:'center'}))
@@ -194,7 +195,7 @@ try {
           const inline = name==='Now Playing'
           check(!!q('.player-bar')!==inline,'mini visibility')
           check(rect(target).bottom<=rect('.scroll-area').bottom+1 && rect(target).top>=-1,'unreachable '+target)
-          check(rect('nav').bottom<=innerHeight+1 && rect('footer').bottom<=rect('nav').top+1,'nav overlap')
+          check(inline ? getComputedStyle(q('nav')).display==='none' : rect('nav').bottom<=innerHeight+1 && rect('footer').bottom<=rect('nav').top+1,'nav overlap')
           if(inline){
             check(!!q('.now .integrated') && !q('.summary'),'integrated controls')
             check(rect('.art').bottom<=rect('.integrated').top+1 || rect('.art').right<=rect('.integrated').left,'art overlap')
@@ -253,7 +254,7 @@ try {
   await page.locator('input[type=file][multiple]:not([webkitdirectory]):enabled').setInputFiles({...file('Tone.wav'),buffer:tone})
   await page.locator('audio').evaluate(el=>{el.playbackRate=1;el.loop=false})
   await button('Tone.wav').click()
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
   await button('Flat').click()
   await page.waitForFunction(()=>document.querySelector('.peak').textContent.includes('dBFS'))
   await page.evaluate(async ()=>{
@@ -321,13 +322,17 @@ try {
           this.stats=[0,1].map(()=>({a:0,b:0,n:0,quiet:0,max:0,at:null}))
           this.blocks=this.gaps=this.clockRounding=0
           this.next=this.finish=null
+          this.gapDetails=[]
         }
         process(inputs){
           if(!this.stats) return true
           // currentFrame may truncate a floating-point time by one sample.
           if(this.next!==null && currentFrame!==this.next){
             if(Math.abs(currentFrame-this.next)===1) this.clockRounding++
-            else this.gaps++
+            else {
+              this.gaps++
+              if(this.gapDetails.length<64)this.gapDetails.push({block:this.blocks,expected:this.next,actual:currentFrame,delta:currentFrame-this.next,outputLength:inputs[0][0]?.length??0,sourceLength:inputs[1][0]?.length??0})
+            }
           }
           this.next=currentFrame+(inputs[0][0]?.length ?? inputs[1][0]?.length ?? 128)
           for(let i=0;i<2;i++){
@@ -351,7 +356,7 @@ try {
           if(this.finish!==null && currentFrame>=this.finish){
             const [out,source]=this.stats
             this.port.postMessage([this.blocks,out.quiet,out.max,
-              {frame:out.at,sourceFrame:source.at,sourceMax:source.max,sourceQuiet:source.quiet,gaps:this.gaps,clockRounding:this.clockRounding}])
+              {frame:out.at,sourceFrame:source.at,sourceMax:source.max,sourceQuiet:source.quiet,gaps:this.gaps,clockRounding:this.clockRounding,gapDetails:this.gapDetails}])
             this.finish=null
           }
           return true
@@ -428,7 +433,7 @@ try {
   await page.evaluate(()=>window.actions.nexttrack())
   await page.waitForFunction(()=>navigator.mediaSession.metadata.title==='Tone.wav')
   await page.reload()
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
   await page.locator('.saved summary').click()
   await button('Studio').click()
   assert.equal(await pre.inputValue(),'-4')
@@ -445,9 +450,9 @@ try {
     Object.defineProperty(AudioContext.prototype,'audioWorklet',{value:undefined})
   })
   await page.reload()
-  await button('Library').click()
+  await navigate(page,'Library')
   await button('Tone.wav').click()
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
   await page.waitForFunction(()=>document.querySelector('audio').currentTime>0)
   await page.getByText('Peak Unavailable').waitFor()
   await button('Bass').click()
@@ -455,9 +460,9 @@ try {
   console.log('Playback without AudioWorklet or Media Session passed')
   await page.evaluate(()=>sessionStorage.rate='32000')
   await page.reload()
-  await button('Library').click()
+  await navigate(page,'Library')
   await button('Tone.wav').click()
-  await button('Audio Lab').click()
+  await navigate(page,'Audio Lab')
   await page.waitForFunction(()=>window.contexts[0]?.sampleRate===32000 && !document.querySelector('audio').paused)
   await button('Parametric EQ').click()
   await page.getByLabel('Import EQ preset').setInputFiles({
