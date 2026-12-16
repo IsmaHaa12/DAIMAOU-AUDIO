@@ -162,6 +162,7 @@ async function run(channel){
     }
     assert.deepEqual(errors,[])
     const fallback=await browser.newPage({viewport:{width:320,height:568}})
+    await preferTracks(fallback)
     await fallback.addInitScript(()=>{delete HTMLInputElement.prototype.webkitdirectory})
     await fallback.goto(server.url)
     await button(fallback,'Import music').click()
@@ -169,7 +170,15 @@ async function run(channel){
     const picker=fallback.waitForEvent('filechooser')
     await button(fallback,'Import files').click()
     await (await picker).setFiles([join(mixed,'song.wav'),join(mixed,'disc','nested','other.wav')])
-    await fallback.locator('.library-top h2').filter({hasText:'2'}).waitFor()
+    await fallback.getByRole('button',{name:'Close',exact:true}).and(fallback.locator('.import-progress button')).waitFor()
+    const imported=await fallback.locator('.import-progress dl div').evaluateAll(rows=>Object.fromEntries(rows.map(d=>[d.firstChild.textContent,+d.lastChild.textContent])))
+    assert.equal(imported.Imported,2)
+    assert.equal(imported['Skipped / failed'],0)
+    await fallback.locator('.import-progress').getByRole('button',{name:'Close',exact:true}).click()
+    await button(fallback,'Library').click()
+    await button(fallback,'song.wav').waitFor()
+    await button(fallback,'other.wav').waitFor()
+    assert.equal(await fallback.locator('.track').count(),2)
     console.log(channel,'fallback multi-file OK')
   }finally{await browser.close()}
 }
