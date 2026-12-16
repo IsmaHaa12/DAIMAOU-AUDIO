@@ -143,8 +143,11 @@ async function run(name,type){
       for(const route of [...routes,'Add IEM']){
         await click(route)
         await p.waitForTimeout(250)
-        const findings=await p.evaluate(async()=> (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))
-        findings.forEach(issue=>issues.add(issue))
+        const findings=await p.evaluate(async()=> (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary}))})))
+        for(const finding of findings){
+          console.log('axe violation',route,JSON.stringify(finding))
+          for(const node of finding.nodes)issues.add(finding.id+' '+node.target.join(' '))
+        }
       }
       console.log('axe', [...issues])
       await p.keyboard.press('Escape')

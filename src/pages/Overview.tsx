@@ -35,21 +35,21 @@ export function Overview({current,engine,playing,tracks,lists,navigate,upload,ie
       <section className="home-shelf home-tracks">
         <header><h2>Quick picks</h2><button onClick={()=>navigate('library')}>View library <ArrowUpRight/></button></header>
         <div className="home-track-grid">{tracks.slice(0,16).map(t=>
-          <button key={t.id} className="home-track" onClick={()=>select(t,tracks)} aria-label={'Play '+t.title+' '+(t.artist||'Unknown Artist')}>
+          <button key={t.id} className="home-track" onClick={()=>select(t,tracks)}>
             <Cover thumbnail blob={t.cover}/><span><strong>{t.title}</strong><small>{t.artist||'Unknown Artist'}</small></span>
           </button>)}</div>
       </section>
       <section className="home-shelf">
         <header><h2>Your albums</h2><button onClick={()=>navigate('library')}>View library <ArrowUpRight/></button></header>
         <div className="home-albums">{albums.slice(0,24).map(a=>
-          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)} aria-label={'Play album '+a.title+' '+a.artist}>
+          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)}>
             <Cover blob={a.cover}/><strong>{a.title}</strong><small>{a.artist}</small>
           </button>)}</div>
       </section>
       <section className="home-shelf">
         <header><h2>Artists</h2></header>
         <div className="home-albums home-artists">{artists.slice(0,24).map(a=>
-          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)} aria-label={'Play artist '+a.name+' '+a.tracks.length+' tracks'}>
+          <button key={a.id} className="home-album" onClick={()=>select(a.tracks[0],a.tracks)}>
             <Cover blob={a.albums[0]?.cover}/><strong>{a.name}</strong><small>{a.tracks.length} tracks</small>
           </button>)}</div>
       </section>
