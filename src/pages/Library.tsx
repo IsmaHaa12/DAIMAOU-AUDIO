@@ -1,4 +1,4 @@
-﻿import {useMemo,useRef,useState} from 'react'
+﻿import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowLeft,LayoutGrid,List,ListPlus,Music2,Trash2} from 'lucide-react'
 import {AlbumTile,DetailHeader,Results,Tile,TrackRows,count} from '../components/Catalog'
 import {catalog,categories,compare,format,lastCategory,remember,type Category} from '../services/catalog'
@@ -8,13 +8,13 @@ import type {useLibrary} from '../useLibrary'
 
 type Props={
   library:ReturnType<typeof useLibrary>,queue:Track[],listId:string,collection:(id:string)=>void,
-  playing:boolean,select:(t:Track,order?:Track[])=>void,current?:Track,active:boolean,upload:()=>void
+  playing:boolean,select:(t:Track,order?:Track[])=>void,current?:Track,active:boolean,upload:()=>void,categoryRequest?:{category:Category,serial:number},onCategory:(category:Category)=>void
 }
 
 
-export function MusicLibrary({active,playing,library,queue,listId,collection,select,current,upload}:Props){
+export function MusicLibrary({active,playing,library,queue,listId,collection,select,current,upload,categoryRequest,onCategory}:Props){
   const {tracks,lists,busy,notice,edit,removeTrack}=library
-  const [category,setCategory]=useState(lastCategory)
+  const [category,setCategory]=useState(()=>categoryRequest?.category??lastCategory())
   const [grid,setGrid]=useState(category!=='Tracks')
   const [artistId,setArtist]=useState('')
   const [albumId,setAlbum]=useState('')
@@ -66,6 +66,7 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
   }
   function change(next:Category){
     remember(next)
+    onCategory(next)
     setCategory(next)
     setAlbum('')
     setArtist('')
@@ -73,11 +74,14 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
     reset()
     setSort('')
   }
+  useEffect(()=>{
+    if(categoryRequest)change(categoryRequest.category)
+  },[categoryRequest])
   function actions(t:Track){setTarget(t);dialog.current?.showModal()}
   function reset(){setQuery('');setFilter('')}
-  return <section className="library">
+  return <section className={'library category-'+category.toLowerCase()}>
     <div className="panel library-top">
-      <header hidden={!!detail}><h2 ref={heading} tabIndex={-1}>Music library · {tracks.length}</h2>
+      <header hidden={!!detail}><h2 ref={heading} tabIndex={-1}>{category==='Tracks'?'Songs':category} · {category==='Tracks'?tracks.length:category==='Albums'?albums.length:category==='Artists'?artists.length:lists.length}</h2>
         {!detail && <div className="presets">
           <button aria-label="List view" aria-pressed={!grid} onClick={()=>setGrid(false)}><List/></button>
           <button aria-label="Grid view" aria-pressed={grid} onClick={()=>setGrid(true)}><LayoutGrid/></button>

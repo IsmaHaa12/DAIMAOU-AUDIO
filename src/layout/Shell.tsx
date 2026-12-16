@@ -1,8 +1,10 @@
 ﻿import {useState,type ReactNode} from 'react'
-import {PanelLeftClose,PanelLeftOpen,Disc3,Library,AudioLines,LayoutGrid,SlidersVertical,ChartNoAxesCombined,Ear,HardDrive} from 'lucide-react'
+import {PanelLeftClose,PanelLeftOpen,Disc3,Library,AudioLines,LayoutGrid,SlidersVertical,ChartNoAxesCombined,Ear,HardDrive,Music2,Disc,Users,ListMusic} from 'lucide-react'
+
+import type {Category} from '../services/catalog'
 
 export const pages=[
-  ['overview','Overview','Home','概要',LayoutGrid],
+  ['overview','Home','Home','概要',LayoutGrid],
   ['now','Now Playing','Player','再生中',Disc3],
   ['library','Music Library','Library','音楽庫',Library],
   ['lab','Audio Laboratory','EQ','音響調整',SlidersVertical],
@@ -12,9 +14,9 @@ export const pages=[
 export type Page=typeof pages[number][0]
 export type Navigate=(id:Page)=>void
 type Props={page:Page,navigate:Navigate,children:ReactNode,player:ReactNode,
-  playing:boolean,busy:boolean,session:boolean,upload:ReactNode,immersive?:boolean}
+  playing:boolean,busy:boolean,session:boolean,upload:ReactNode,immersive?:boolean,libraryCategory:Category,openCategory:(category:Category)=>void}
 
-export function Shell({page,navigate,children,player,playing,busy,session,upload,immersive}:Props){
+export function Shell({page,navigate,children,player,playing,busy,session,upload,immersive,libraryCategory,openCategory}:Props){
   const [collapsed,setCollapsed]=useState(false)
   const [,title,,jp]=pages.find(p=>p[0]===page)!
   return <main className={'view-'+page+(collapsed?' folded':'')+(immersive?' immersive':'')}>
@@ -23,10 +25,13 @@ export function Shell({page,navigate,children,player,playing,busy,session,upload
       {['Workspace','Audio Engine'].map((group,i)=><div className="nav-group" key={group}>
         <small>{group}</small>
         {pages.slice(i*3,i*3+3).map(([id,label,short,,Icon])=>
-          <button key={id} title={label} aria-label={label.includes(short)?label:label+' / '+short}
+          <button key={id} title={label} aria-label={id==='overview'?'Overview / Home':label.includes(short)?label:label+' / '+short}
             aria-current={page===id?'page':undefined} onClick={()=>navigate(id)}>
             <Icon/><span>{label}</span><b>{short}</b>
           </button>)}
+        {i===0 && <div className="library-shortcuts"><small>Library</small>{([
+          ['Tracks','Songs',Music2],['Albums','Albums',Disc],['Artists','Artists',Users],['Playlists','Playlists',ListMusic]
+        ] as const).map(([category,label,Icon])=><button key={category} title={label} aria-label={'Browse '+label} aria-current={page==='library'&&libraryCategory===category?'page':undefined} onClick={()=>openCategory(category)}><Icon/><span>{label}</span></button>)}</div>}
       </div>)}
       <div className="rail-end">
         <small>OBSIDIAN II / V1.0.0-RC.3</small>

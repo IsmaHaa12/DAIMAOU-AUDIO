@@ -11,6 +11,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLibrary } from './useLibrary'
 
 import { Player } from './components/Player'
+import {lastCategory,remember,type Category} from './services/catalog'
 
 const MusicLibrary=lazy(()=>import('./pages/Library').then(m=>({default:m.MusicLibrary})))
 const NowPlaying=lazy(()=>import('./pages/NowPlaying').then(m=>({default:m.NowPlaying})))
@@ -25,6 +26,8 @@ export default function App() {
   const sourceTrack=useSource(current)
   const [iem,setIem]=useState<Pick<IEM,'id'|'name'>>()
   const [imports,setImports]=useState(0)
+  const [libraryCategory,setLibraryCategory]=useState<Category>(lastCategory)
+  const [categoryRequest,setCategoryRequest]=useState<{category:Category,serial:number}>()
   const [page,setPage] = useState<Page>('overview')
   const [visited,visit]=useState<Partial<Record<Page,boolean>>>({})
   const [jump,setJump]=useState<{id:string}>()
@@ -38,6 +41,12 @@ export default function App() {
     document.querySelector('.scroll-area')?.scrollTo(0,0)
     document.querySelector<HTMLElement>('.page-title h1')?.focus({preventScroll:true})
   }
+  function openCategory(category:Category){
+    remember(category)
+    setLibraryCategory(category)
+    setCategoryRequest(previous=>({category,serial:(previous?.serial??0)+1}))
+    navigate('library')
+  }
   function shortcut(id:'lyrics'|'signal'){
     navigate('now')
     setJump({id})
@@ -46,7 +55,7 @@ export default function App() {
   const inline = page==='now'
   const player = <Player shortcut={shortcut} inline={inline} audio={audio} current={current} playing={playing} open={()=>navigate('now')}
       previous={controls.previous} next={controls.next} toggle={playing?controls.pause:controls.play}/>
-  return <Shell immersive={immersive} page={page} navigate={navigate} player={!inline && player} playing={playing}
+  return <Shell libraryCategory={libraryCategory} openCategory={openCategory} immersive={immersive} page={page} navigate={navigate} player={!inline && player} playing={playing}
     busy={busy} session={session} upload={<MusicImport input={upload} busy={busy} run={importFiles}
       showLibrary={()=>{
         setListId('')
@@ -71,7 +80,7 @@ export default function App() {
       </section>
       <div hidden={page!=='library'}>
         {visited.library && <MusicLibrary active={page==='library'} key={imports} library={library} queue={queue} current={current} select={select}
-          playing={playing} listId={listId} collection={chooseCollection} upload={chooseFiles}/>}
+          playing={playing} listId={listId} collection={chooseCollection} upload={chooseFiles} categoryRequest={categoryRequest} onCategory={setLibraryCategory}/>}
       </div>
     </Suspense>
   </Shell>
