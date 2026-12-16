@@ -67,7 +67,7 @@ export default function App() {
       onEnded={()=>{setPlaying(false);controls.next?.()}}/>
     {error && <p className="error" role="alert">{error}</p>}
 
-    {page==='overview' && <Overview {...{current,playing,tracks,navigate}} iem={iem?.name??''} lists={lists.length}
+    {page==='overview' && <Overview {...{current,playing,tracks,navigate,select}} iem={iem?.name??''} lists={lists.length}
         engine={engine} upload={chooseFiles} dsp={dsp}/>}
     <Suspense fallback={<p role="status">Loading workspace...</p>}>
       {page==='now' && <NowPlaying jump={jump} track={sourceTrack} db={database} engine={engine}
