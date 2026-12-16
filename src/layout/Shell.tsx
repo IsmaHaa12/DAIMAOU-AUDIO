@@ -29,7 +29,7 @@ export function Shell({page,navigate,children,player,playing,busy,session,upload
           </button>)}
       </div>)}
       <div className="rail-end">
-        <small>OBSIDIAN / V1.0.0-RC.3</small>
+        <small>OBSIDIAN II / V1.0.0-RC.3</small>
         <button onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}
           title={collapsed?'Expand sidebar':'Collapse sidebar'} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'}>
           {collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}<span>Collapse sidebar</span>
@@ -39,7 +39,7 @@ export function Shell({page,navigate,children,player,playing,busy,session,upload
     <div className="scroll-area" tabIndex={-1}>
       <header className="mast">
         <div className="brand"><Mark/><strong>DAIMAOU<i>//</i>AUDIO</strong></div>
-        <span className="breadcrumb"><AudioLines/> OBSIDIAN <i>/</i> {title}</span>
+        <span className="breadcrumb"><AudioLines/> OBSIDIAN II <i>/</i> {title}</span>
         <span className="storage"><HardDrive/>{session?'Session only':busy?'Working…':'Local storage'}</span>
         {upload}
       </header>
