@@ -195,3 +195,54 @@ button.primary:not(:disabled):hover{background:#d6c8fa;color:#171421}
 @media(min-width:550px) and (max-width:960px) and (max-height:480px){
   .now .record .art{width:min(100%,60dvh)}
 }
+
+
+/* Music-first edition — calm, flat surfaces and artwork-led browsing. */
+:root{
+  --bg:#1c1d20;--panel:#222327;--raised:#303136;--ink:#f2f2f3;
+  --muted:#b9b9c0;--line:#393a40;--violet:#c5b5ef;--radius:8px;
+}
+nav{background:#242528;border-right-color:#ffffff08}
+nav button{border:0;border-radius:7px}
+nav button[aria-current]{background:#35363c}
+nav button[aria-current] svg{color:var(--violet)}
+.mast{background:var(--bg);border-bottom:0}
+.brand{border-bottom:0}
+.panel{box-shadow:none}
+.page-title h1{font-size:clamp(25px,2.5vw,38px)}
+.page-title small{border-color:transparent}
+.home-shelf{grid-column:1/-1;min-width:0}
+.home-shelf header{margin-bottom:12px}
+.home-shelf header h2{font-size:20px;letter-spacing:-.025em}
+.home-shelf header button{background:transparent;border:0;color:var(--muted);font-size:12px}
+.home-track-grid{display:grid;grid-template-rows:repeat(4,minmax(52px,auto));grid-auto-flow:column;grid-auto-columns:minmax(220px,24%);gap:4px 18px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin}
+.home-track{justify-content:flex-start;text-align:left;border:0;background:transparent;gap:12px;padding:5px;min-height:52px}
+.home-track .thumbnail{width:44px;height:44px;border-radius:5px}
+.home-track span{display:grid;gap:4px;overflow:hidden}
+.home-track strong,.home-track small,.home-album strong,.home-album small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0}
+.home-track small,.home-album small{font:12px system-ui,sans-serif;color:var(--muted)}
+.home-albums{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(145px,15vw,210px);gap:16px;overflow-x:auto;padding:3px 3px 12px;scrollbar-width:thin}
+.home-album{display:grid;align-content:start;text-align:left;justify-content:stretch;gap:6px;padding:0 0 8px;background:transparent;border:0}
+.home-album .art{width:100%;max-width:none;aspect-ratio:1;object-fit:cover;border-radius:7px;margin-bottom:4px}
+.home-artists .art{border-radius:50%}
+.home-album strong{font-size:14px}
+.home-album:hover,.home-track:hover{background:#ffffff0b!important}
+.overview{row-gap:26px}
+.overview .hero{background:linear-gradient(120deg,#302e39,#242529);border-color:#ffffff0b}
+.overview .hero::after{display:none}
+.overview .summary-dsp,.overview .monitor,.overview .collection{border-color:#ffffff0b}
+.catalog-card{background:transparent!important;border-color:transparent!important}
+.catalog-card:hover{background:#ffffff0a!important}
+.catalog-card .art{border-radius:7px}
+@media(min-width:961px) and (min-height:481px){
+  .player-bar{margin:0 auto 12px;width:min(96%,1050px);min-height:78px;border:1px solid #ffffff20;border-radius:28px;background:linear-gradient(115deg,#383641,#282a31);padding:7px 20px;box-shadow:0 8px 24px #0005}
+  .transport{gap:8px}
+  .workspace{padding-inline:3%}
+}
+@media(max-width:740px),(max-width:960px) and (max-height:480px){
+  nav{background:#242528}
+  nav button{border-radius:0}
+  .home-track-grid{grid-auto-columns:minmax(205px,75%)}
+  .home-albums{grid-auto-columns:145px;gap:12px}
+  .home-shelf header h2{font-size:18px}
+}
