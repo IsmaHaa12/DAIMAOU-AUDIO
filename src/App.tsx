@@ -23,7 +23,7 @@ export default function App() {
   const library=useLibrary()
   const {database,tracks,lists,busy,session,importFiles}=library
   const {audio,engine,playing,controls,error,setError,setPlaying,current,select,
-    listId,setListId,chooseCollection,queue,dsp,editor}=usePlayback(tracks,lists)
+    listId,setListId,chooseCollection,queue,playbackQueue,dsp,editor}=usePlayback(tracks,lists)
   const sourceTrack=useSource(current)
   const [iem,setIem]=useState<Pick<IEM,'id'|'name'>>()
   const [imports,setImports]=useState(0)
@@ -71,7 +71,7 @@ export default function App() {
         engine={engine} upload={chooseFiles} dsp={dsp}/>}
     <Suspense fallback={<p role="status">Loading workspace...</p>}>
       {page==='now' && <NowPlaying jump={jump} track={sourceTrack} db={database} engine={engine}
-          {...{audio,playing,immersive,toggle}} player={inline && player} upload={chooseFiles}/>}
+          {...{audio,playing,immersive,toggle}} player={inline && player} upload={chooseFiles} queue={playbackQueue} select={select} close={()=>navigate('overview')}/>}
       <div hidden={page!=="lab"}>{visited.lab && <Equalizer {...editor} engine={engine}/>}</div>
       <section className="panel feature scope" hidden={page!=="analyzer"}><Analyzer engine={engine} playing={playing}/></section>
       <section className="panel feature devices" hidden={page!=="iem"}>

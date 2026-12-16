@@ -103,5 +103,5 @@ export function usePlayback(tracks:Track[],lists:Playlist[]){
       select(track)
     },
     listId,setListId,chooseCollection:(id:string)=>{setSequence(undefined);setListId(id)},
-    queue:collection,dsp,editor:{...dsp,setGains,setEnabled,setPreamp,setPeq,setParametric}}
+    queue:collection,playbackQueue:queue,dsp,editor:{...dsp,setGains,setEnabled,setPreamp,setPeq,setParametric}}
 }

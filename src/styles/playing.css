@@ -246,3 +246,34 @@ nav button[aria-current] svg{color:var(--violet)}
   .home-albums{grid-auto-columns:145px;gap:12px}
   .home-shelf header h2{font-size:18px}
 }
+
+/* Immersive music-first listening screen. Existing playback controls are reused. */
+.view-now{--rail:0px;grid-template-columns:minmax(0,1fr);background:#24262b}
+.view-now.folded{--rail:0px}
+.view-now nav,.view-now .mast,.view-now .page-title{display:none}
+.view-now .workspace{max-width:1600px;padding:0;margin:auto}
+.view-now .now.panel{min-height:calc(100dvh - 100px);border:0;border-radius:0;gap:clamp(24px,6vw,100px);padding:20px clamp(24px,7vw,110px) 28px;background:radial-gradient(ellipse at 8% 18%,var(--ambient,#565167),transparent 90%),linear-gradient(125deg,#393b40,#30343d);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.listen-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.listen-top button{background:transparent;border:0;width:44px;padding:0}
+.view-now .now .record{background:none;border:0;padding:0;max-width:540px;width:100%;margin:auto}
+.view-now .now .record .art{width:min(100%,49dvh,500px);border:0;border-radius:10px;box-shadow:0 12px 28px #0002}
+.view-now .now .record h3{font-size:clamp(20px,2vw,28px);margin-top:22px;text-align:left}
+.view-now .now .record>p{color:#e0e0e5}
+.view-now .now .companion{gap:16px;align-self:start}
+.listen-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.listen-tabs button{background:transparent;border:0;color:#e1e1e5;min-height:44px}
+.listen-tabs button[aria-pressed=true]{background:#ffffff20;color:white}
+.listen-queue h2{font-size:20px}
+.listen-queue>p{color:#d0d0d5;margin:10px 0 18px}
+.listen-queue-list{display:grid;gap:4px;max-height:52dvh;overflow:auto}
+.listen-queue-list .home-track{width:100%}
+.listen-empty{display:grid;justify-items:center;gap:12px;text-align:center;padding:clamp(30px,15vh,140px) 8px;color:#e1e1e5}
+.view-now .now .companion .feature,.view-now .now .companion .feature:first-child,.view-now .now .instrumental-scope{background:#17181d44;border:0;padding:14px}
+.view-now .player-bar{width:min(95%,1050px);background:#393b43;border-color:#ffffff18}
+@media(max-width:960px){
+ .view-now .now.panel{grid-template-columns:1fr;gap:20px;padding:16px}
+ .view-now .now .record{display:block;text-align:left}
+ .view-now .now .record .art{width:min(100%,40dvh,420px)}
+ .view-now .now .record>:not(.art){grid-column:auto}
+ .listen-queue-list{max-height:45dvh}
+}
