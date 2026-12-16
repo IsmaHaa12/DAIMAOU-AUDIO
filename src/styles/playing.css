@@ -407,3 +407,35 @@ nav .nav-group button{transition:background 180ms ease,color 180ms ease}
 .iem-editor{border-radius:14px;background:#242528;border-color:#ffffff25}
 .iem-editor input,.iem-editor textarea,.iem-editor select{background:#191a1e;border-color:#ffffff18;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.view-iem .devices .showcase article{transition:none}}
+
+
+/* Fix listening volume: absolute grid children must not inherit footer grid lines. */
+.view-now .integrated .volume{
+  grid-column:auto;
+  grid-row:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.view-now .integrated .volume input[type=range]{
+  flex:0 1 120px;
+  width:120px;
+  min-width:72px;
+  max-width:120px;
+}
+@media(min-width:961px) and (min-height:650px){
+  .view-now .integrated .volume{
+    position:absolute;
+    inset:auto 24px 16px auto;
+    width:180px;
+    max-width:calc(100% - 48px);
+    justify-content:flex-end;
+  }
+}
+@media(max-width:960px),(max-height:649px){
+  .view-now .integrated .volume{
+    position:static;
+    width:100%;
+    justify-content:flex-end;
+  }
+}
