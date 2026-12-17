@@ -62,7 +62,10 @@ export default function App() {
         setImports(n=>n+1)
         navigate('library')
       }}/>}>
-    <audio ref={audio} onError={e=>{if(e.currentTarget.error)setError('Unable to decode this audio file. Check format and browser support.')}} preload="metadata" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+    <audio ref={audio} onError={e=>{if(e.currentTarget.error){
+        const codec=sourceTrack?.source?.codec
+        setError('Unable to play this audio file'+(codec?' ('+codec+')':'')+'. '+(/alac|apple lossless/i.test(codec??'')?'ALAC may not be supported by this browser. Try a lossless FLAC copy.':'Check format and browser support.'))
+      }}} preload="metadata" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
       onEmptied={()=>{setPlaying(false);setError('')}}
       onEnded={()=>{setPlaying(false);controls.next?.()}}/>
     {error && <p className="error" role="alert">{error}</p>}

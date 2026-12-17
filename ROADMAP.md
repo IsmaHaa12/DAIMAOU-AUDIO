@@ -18,6 +18,12 @@ Status 13 Desember 2026 · IsmaHaa · v1.0.0-rc.3
 
 Tes saat ini memakai WAV sintetis dan Edge headless. Workstation OBSIDIAN menampilkan respons gabungan filter dan preamp. Grafik memakai getFrequencyResponse dan pratinjau 48 kHz sebelum playback. Kualitas keluaran perangkat belum diukur.
 
+## v1.0.1 maintenance candidate
+
+- Album and multi-album removal: implementation pending CI validation.
+- Codec-aware playback diagnostics: implementation pending CI validation.
+- ALAC fallback: pending decoder license, security, memory, offline and playback validation. Do not release as ALAC-compatible until verified.
+
 ## Feature freeze
 
 RC.3 tetap menjadi versi aktif. Perbaikan kehilangan perubahan playlist lintas tab dan pengujian final dicatat di [PROGRESS.md](PROGRESS.md). [Draf catatan rilis](RELEASE_NOTES.md) menunggu persetujuan IsmaHaa. Belum ada inisialisasi Git, tag, rilis publik, atau deployment.

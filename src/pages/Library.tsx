@@ -13,7 +13,7 @@ type Props={
 
 
 export function MusicLibrary({active,playing,library,queue,listId,collection,select,current,upload,categoryRequest,onCategory}:Props){
-  const {tracks,lists,busy,notice,edit,removeTrack}=library
+  const {tracks,lists,busy,notice,edit,removeTrack,removeTracks}=library
   const [category,setCategory]=useState(()=>categoryRequest?.category??lastCategory())
   const [grid,setGrid]=useState(category!=='Tracks')
   const [artistId,setArtist]=useState('')
@@ -32,6 +32,17 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
   const [sort,setSort]=useState('')
   const [filter,setFilter]=useState('')
   const [target,setTarget]=useState<Track>()
+  const [selecting,setSelecting]=useState(false)
+  const [selectedAlbums,setSelectedAlbums]=useState<string[]>([])
+  const selectedTracks=albums.filter(a=>selectedAlbums.includes(a.id)).flatMap(a=>a.tracks)
+  function deleteAlbums(items:Track[]){
+    const unique=[...new Map(items.map(t=>[t.id,t])).values()]
+    if(!busy && unique.length && confirm('Remove '+count(unique.length)+' from your library and all playlists? Original audio files will not be affected.')){
+      void removeTracks(unique)
+      setSelecting(false)
+      setSelectedAlbums([])
+    }
+  }
   const dialog=useRef<HTMLDialogElement>(null)
   const list=showTracks?lists.find(l=>l.id===listId):undefined
   const needle=query.trim().toLowerCase()
@@ -68,6 +79,8 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
     remember(next)
     onCategory(next)
     setCategory(next)
+    setSelecting(false)
+    setSelectedAlbums([])
     setAlbum('')
     setArtist('')
     setGrid(next!=='Tracks')
@@ -94,7 +107,7 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
         <button ref={back} onClick={()=>{if(album)setAlbum('');else setArtist('');focus()}}><ArrowLeft/>Back</button>
         <span>{['Music Library',category,artist?.name,album?.title].filter(Boolean).join(' / ')}</span>
       </div>
-      <DetailHeader album={album} artist={artist} select={select}/>
+      <DetailHeader album={album} artist={artist} select={select} busy={busy} remove={album?()=>deleteAlbums(album.tracks):undefined}/>
       </>:<>
       <div className="tools">
         <input type="search" placeholder={showTracks?"Search title, artist or album":"Search "+category.toLowerCase()} aria-label="Search" value={query} onChange={e=>setQuery(e.target.value)}/>
@@ -107,6 +120,10 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
           {options.map(k=><option value={k} key={k}>Sort by {k}</option>)}
         </select>
       </div>
+      {category==='Albums' && <div className="presets">
+        <button aria-pressed={selecting} onClick={()=>{setSelecting(!selecting);setSelectedAlbums([])}}>{selecting?'Cancel selection':'Select albums'}</button>
+        {selecting && <button className="danger" disabled={busy||!selectedTracks.length} onClick={()=>deleteAlbums(selectedTracks)}><Trash2/>Delete selected albums ({selectedAlbums.filter(id=>albums.some(a=>a.id===id)).length})</button>}
+      </div>}
       {(showTracks||showLists) && <div className="playlists">
         {showTracks && <select aria-label="Collection" value={list?.id??''} onChange={e=>{collection(e.target.value);reset()}}>
           <option value="">All tracks</option>
@@ -137,7 +154,10 @@ export function MusicLibrary({active,playing,library,queue,listId,collection,sel
           <Tile playlist key={l.id} title={l.name} summary={count(l.ids.length)}
             open={()=>{collection(l.id);change('Tracks');focus()}}/>}/>:
         category==='Albums'?<Results layout={layout} items={releases} render={a=>
-          <AlbumTile key={a.id} album={a} open={()=>{setAlbum(a.id);focus()}}/>}/>:
+          selecting?<div key={a.id}>
+            <label><input type="checkbox" checked={selectedAlbums.includes(a.id)} onChange={e=>setSelectedAlbums(old=>e.target.checked?[...old,a.id]:old.filter(id=>id!==a.id))}/> Select {a.title} · {a.artist}</label>
+            <AlbumTile album={a} open={()=>setSelectedAlbums(old=>old.includes(a.id)?old.filter(id=>id!==a.id):[...old,a.id])}/>
+          </div>:<AlbumTile key={a.id} album={a} open={()=>{setAlbum(a.id);focus()}}/>}/>:
         <Results layout={layout} items={people} render={a=>
           <Tile key={a.id} title={a.name} cover={a.albums[0].cover}
             summary={count(a.albums.length,'album')+' / '+count(a.tracks.length)}
