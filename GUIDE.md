@@ -5,6 +5,7 @@
 ## Music Library
 
 - **Albums** groups tracks by title and album artist. Select a cover for details, then choose Play album or Shuffle album. Previous, Next and automatic advancement follow that queue. Browsing an artist or returning to the library does not reorder it.
+- **Albums** also supports Delete album from album details and Select albums for bulk removal. Confirm the track count before deleting. Removal affects browser library copies, playlist references and saved lyrics, not original files.
 - **Artists** includes credited performers and explicit album artists. Select an artist to see their records and related tracks. An album opened here includes the full release, even when this artist appears on only one track. Back returns to the artist.
 - **Tracks** retains list and grid views, playlist selection, metadata search, sorting and the three-dot action menu. Select a track here to resume playback from the selected collection.
 - **Playlists** lets you find a playlist by name, create one or open it in Tracks. Use the collection selector in Tracks to return to All tracks.

@@ -72,7 +72,12 @@ export function usePlayback(tracks:Track[],lists:Playlist[]){
       await engine.current.context.resume()
       if (token===request.current && el.paused) await el.play()
     } catch (e) {
-      if (token===request.current && !(e instanceof DOMException && e.name === 'AbortError')) setError(String(e))
+      if (token===request.current && !(e instanceof DOMException && e.name === 'AbortError')){
+        const codec=track.source?.codec
+        setError(e instanceof DOMException && e.name==='NotSupportedError'
+          ? 'Unsupported audio source'+(codec?' ('+codec+')':'')+'. '+(/alac|apple lossless/i.test(codec??'')?'Try a lossless FLAC copy; this browser may not decode ALAC.':'Check format and browser support.')
+          :String(e))
+      }
     }
   }
 

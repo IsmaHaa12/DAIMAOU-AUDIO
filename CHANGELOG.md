@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## Unreleased — v1.0.1 maintenance candidate
+
+- Add album deletion and multi-album selection with one IndexedDB transaction, including playlist memberships and saved lyrics. Original files remain untouched.
+- Include codec details in playback failure messages when available. ALAC fallback decoder is not yet implemented.
+- Extend catalog regression coverage for album removal and persistence. Validation pending.
+
 ## v1.0.0 — OBSIDIAN II
 
 16 Desember 2026 · IsmaHaa
