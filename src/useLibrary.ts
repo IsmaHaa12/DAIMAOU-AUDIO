@@ -68,16 +68,20 @@ export function useLibrary() {
     })
   }
 
-  function removeTrack(track: Track) {
+  function removeTracks(selected: Track[]) {
+    const ids=new Set(selected.map(t=>t.id))
+    if(!ids.size)return
     return change(async () => {
-      const next=db.current?await applyChange(db.current,{trackId:track.id}):
-        lists.map(l=>({...l,ids:l.ids.filter(id=>id!==track.id)}))
+      const next=db.current?await applyChange(db.current,{trackIds:[...ids]}):
+        lists.map(l=>({...l,ids:l.ids.filter(id=>!ids.has(id))}))
       setLists(next)
-      setTracks(tracks.filter(t => t !== track))
+      setTracks(old=>old.filter(t=>!ids.has(t.id)))
     })
   }
 
-  return { database:db.current, tracks, lists, busy, notice, session, importFiles, edit, removeTrack }
+  function removeTrack(track: Track) { return removeTracks([track]) }
+
+  return { database:db.current, tracks, lists, busy, notice, session, importFiles, edit, removeTrack, removeTracks }
 }
 
 

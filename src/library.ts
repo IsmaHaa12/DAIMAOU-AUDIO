@@ -101,7 +101,7 @@ export function saveTracks(db:IDBDatabase, tracks:Track[]) {
   })
 }
 
-type Change={trackId:string}|{list:Playlist,previous?:Playlist,remove:boolean}
+type Change={trackId:string}|{trackIds:string[]}|{list:Playlist,previous?:Playlist,remove:boolean}
 
 // Read and modify the latest memberships in one transaction. A second tab
 // may have changed or deleted a playlist since this view was loaded.
@@ -116,13 +116,15 @@ export function applyChange(db:IDBDatabase,change:Change){
     tx.onabort=()=>reject(tx.error??Error('Collection changed. Reload and retry.'))
     read.onsuccess=()=>{
       lists=read.result
-      if('trackId' in change){
-        const id=change.trackId
-        tracks.delete(id)
-        tx.objectStore('lyrics').delete(id)
+      if('trackId' in change || 'trackIds' in change){
+        const ids=new Set('trackId' in change?[change.trackId]:change.trackIds)
+        for(const id of ids){
+          tracks.delete(id)
+          tx.objectStore('lyrics').delete(id)
+        }
         for(const list of lists){
-          if(!list.ids.includes(id))continue
-          list.ids=list.ids.filter(key=>key!==id)
+          if(!list.ids.some(id=>ids.has(id)))continue
+          list.ids=list.ids.filter(key=>!ids.has(key))
           store.put(list)
         }
         return

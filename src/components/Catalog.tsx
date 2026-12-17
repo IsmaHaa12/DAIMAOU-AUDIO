@@ -33,7 +33,7 @@ export function Results<T>({items,render,layout}:{items:T[],render:(item:T)=>Rea
 }
 
 type Select=(track:Track,order?:Track[])=>void
-export function DetailHeader({album,artist,select}:{album?:Album,artist?:Artist,select:Select}){
+export function DetailHeader({album,artist,select,remove,busy}:{album?:Album,artist?:Artist,select:Select,remove?:()=>void,busy?:boolean}){
   const title=album?.title||artist?.name
   function play(mix:boolean){
     if(!album)return
@@ -50,6 +50,7 @@ export function DetailHeader({album,artist,select}:{album?:Album,artist?:Artist,
         <div className="presets">
           <button className="primary" onClick={()=>play(false)}><Play/>Play album</button>
           <button onClick={()=>play(true)}><Shuffle/>Shuffle album</button>
+          {remove && <button className="danger" disabled={busy} onClick={remove}>Delete album</button>}
         </div></>:artist && <p>{count(artist.albums.length,'album')} · {count(artist.tracks.length)}</p>}
     </div>
   </div>
